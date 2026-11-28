@@ -12,9 +12,11 @@ interface ProfileCardProps {
   actions?: ReactNode
   /** Quando informado, mostra um link "Ver estatísticas completas" no rodapé do card. */
   statsHref?: string
+  /** Este perfil é o do login atual? Mostra o selo "Você". */
+  isMe?: boolean
 }
 
-export function ProfileCard({ profile, wallet, actions, statsHref }: ProfileCardProps) {
+export function ProfileCard({ profile, wallet, actions, statsHref, isMe = false }: ProfileCardProps) {
   const profit = wallet?.profit ?? 0
   const profitTone = profit > 0 ? 'green' : profit < 0 ? 'red' : 'muted'
 
@@ -27,9 +29,12 @@ export function ProfileCard({ profile, wallet, actions, statsHref }: ProfileCard
           </div>
           <div>
             <p className="font-semibold leading-tight">{profile.name}</p>
-            <Badge tone={profile.active ? 'green' : 'muted'}>
-              {profile.active ? 'Ativo' : 'Inativo'}
-            </Badge>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <Badge tone={profile.active ? 'green' : 'muted'}>
+                {profile.active ? 'Ativo' : 'Inativo'}
+              </Badge>
+              {isMe && <Badge tone="gold">Você</Badge>}
+            </div>
           </div>
         </div>
         {actions}

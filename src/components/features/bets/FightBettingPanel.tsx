@@ -16,6 +16,8 @@ interface FightBettingPanelProps {
   profiles: Profile[]
   wallets: Record<string, WalletSummary>
   betsForFight: Bet[]
+  /** Perfil vinculado ao login atual. Só nele é possível apostar ou cancelar apostas. */
+  myProfileId: string | null
   /** Quando true (já existe resultado registrado), não permite apostas novas. */
   isFinished?: boolean
   onPlaceBet: (profileId: string, selection: BetSelection, stake: number) => Promise<void>
@@ -35,24 +37,38 @@ export function FightBettingPanel({
   profiles,
   wallets,
   betsForFight,
+  myProfileId,
   isFinished = false,
   onPlaceBet,
   onCancelBet,
 }: FightBettingPanelProps) {
-  const [bettingProfile, setBettingProfile] = useState<Profile | null>(null)
+  const [isBetting, setIsBetting] = useState(false)
 
   if (profiles.length === 0) return null
 
+  const myProfile = profiles.find((profile) => profile.id === myProfileId)
+
   return (
     <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      {!myProfileId && (
+        <p className="text-xs text-arena-text-faint sm:col-span-2">
+          Seu login ainda não está vinculado a um perfil, então você só consegue acompanhar as apostas.
+          Peça ao administrador para vincular.
+        </p>
+      )}
+
       {profiles.map((profile) => {
+        const isMine = profile.id === myProfileId
         const bet = betsForFight.find((b) => b.profileId === profile.id)
         const fighterName = bet?.selection === 'FIGHTER_A' ? fight.fighterAName : fight.fighterBName
         const settledLabel = bet ? settledAmountLabel(bet) : null
 
         return (
           <div key={profile.id} className="rounded-lg border border-arena-border bg-arena-bg/50 p-3">
-            <p className="mb-1.5 text-xs font-medium text-arena-text-faint">{profile.name}</p>
+            <p className="mb-1.5 text-xs font-medium text-arena-text-faint">
+              {profile.name}
+              {isMine ? ' (você)' : ''}
+            </p>
 
             {bet ? (
               <div className="flex items-center justify-between gap-2 text-sm">
@@ -68,7 +84,7 @@ export function FightBettingPanel({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Badge tone={BET_STATUS_TONES[bet.status]}>{BET_STATUS_LABELS[bet.status]}</Badge>
-                  {bet.status === 'PENDING' && (
+                  {bet.status === 'PENDING' && isMine && (
                     <button
                       onClick={() => onCancelBet(bet.id)}
                       className="rounded p-1 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
@@ -81,22 +97,24 @@ export function FightBettingPanel({
               </div>
             ) : isFinished ? (
               <p className="text-xs text-arena-text-faint">Luta finalizada — sem aposta.</p>
-            ) : (
-              <Button variant="secondary" onClick={() => setBettingProfile(profile)}>
+            ) : isMine ? (
+              <Button variant="secondary" onClick={() => setIsBetting(true)}>
                 <Coins size={14} /> Apostar
               </Button>
+            ) : (
+              <p className="text-xs text-arena-text-faint">Ainda sem aposta.</p>
             )}
           </div>
         )
       })}
 
-      {bettingProfile && (
+      {isBetting && myProfile && (
         <BetDialog
           fight={fight}
-          profile={bettingProfile}
-          availableBalance={wallets[bettingProfile.id]?.availableBalance ?? 0}
-          onClose={() => setBettingProfile(null)}
-          onConfirm={({ selection, stake }) => onPlaceBet(bettingProfile.id, selection, stake)}
+          profile={myProfile}
+          availableBalance={wallets[myProfile.id]?.availableBalance ?? 0}
+          onClose={() => setIsBetting(false)}
+          onConfirm={({ selection, stake }) => onPlaceBet(myProfile.id, selection, stake)}
         />
       )}
     </div>

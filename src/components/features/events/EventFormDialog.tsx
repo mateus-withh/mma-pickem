@@ -1,8 +1,11 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { ImagePlus, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
+import { uploadEventBanner, removeEventBanner } from '@/services/bannerService'
 import { EVENT_STATUS_LABELS, EVENT_TYPE_LABELS } from '@/utils/mmaConstants'
 import type { MmaEvent } from '@/types/event'
 
@@ -17,13 +20,24 @@ const eventFormSchema = z.object({
 
 type EventFormValues = z.infer<typeof eventFormSchema>
 
+/** `bannerUrl` ausente = não mexer no banner; `null` = remover; texto = novo banner. */
+export type EventFormSubmitValues = EventFormValues & { bannerUrl?: string | null }
+
 interface EventFormDialogProps {
   event?: MmaEvent
   onClose: () => void
-  onSave: (values: EventFormValues) => Promise<void>
+  onSave: (values: EventFormSubmitValues) => Promise<void>
 }
 
+const MAX_FILE_SIZE = 15 * 1024 * 1024
+
 export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [bannerFile, setBannerFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [removeBanner, setRemoveBanner] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
@@ -40,14 +54,102 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
     },
   })
 
+  // libera a URL temporária da prévia quando ela muda ou o diálogo fecha
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
+  }, [previewUrl])
+
+  const shownBanner = previewUrl ?? (removeBanner ? undefined : event?.bannerUrl)
+
+  function handleFileChange(changeEvent: ChangeEvent<HTMLInputElement>) {
+    const file = changeEvent.target.files?.[0]
+    changeEvent.target.value = ''
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      setSubmitError('Selecione um arquivo de imagem (JPG, PNG ou WebP).')
+      return
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      setSubmitError('A imagem é grande demais (máximo de 15 MB).')
+      return
+    }
+
+    setSubmitError(null)
+    setBannerFile(file)
+    setPreviewUrl(URL.createObjectURL(file))
+    setRemoveBanner(false)
+  }
+
+  function handleRemoveBanner() {
+    setBannerFile(null)
+    setPreviewUrl(null)
+    setRemoveBanner(true)
+  }
+
   async function onSubmit(values: EventFormValues) {
-    await onSave(values)
+    setSubmitError(null)
+    let uploadedUrl: string | undefined
+
+    try {
+      let bannerUrl: string | null | undefined
+      if (bannerFile) {
+        uploadedUrl = await uploadEventBanner(bannerFile)
+        bannerUrl = uploadedUrl
+      } else if (removeBanner) {
+        bannerUrl = null
+      }
+
+      await onSave(bannerUrl === undefined ? values : { ...values, bannerUrl })
+    } catch (err) {
+      if (uploadedUrl) void removeEventBanner(uploadedUrl)
+      setSubmitError(err instanceof Error ? err.message : 'Erro ao salvar o evento.')
+      return
+    }
+
+    // o banner antigo só é apagado depois que o evento foi salvo com sucesso
+    if ((bannerFile || removeBanner) && event?.bannerUrl) void removeEventBanner(event.bannerUrl)
     onClose()
   }
 
   return (
     <Modal title={event ? 'Editar evento' : 'Novo evento'} onClose={onClose}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-arena-text-muted">
+            Banner do evento (opcional)
+          </label>
+          {shownBanner && (
+            <img
+              src={shownBanner}
+              alt="Prévia do banner"
+              className="mb-2 aspect-[16/7] w-full rounded-lg border border-arena-border object-cover"
+            />
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()}>
+              <ImagePlus size={14} /> {shownBanner ? 'Trocar imagem' : 'Escolher imagem'}
+            </Button>
+            {shownBanner && (
+              <Button type="button" variant="ghost" onClick={handleRemoveBanner}>
+                <Trash2 size={14} /> Remover
+              </Button>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+          </div>
+          <p className="mt-1 text-xs text-arena-text-faint">
+            Ideal: imagem horizontal (16:9). Ela é reduzida automaticamente antes do envio.
+          </p>
+        </div>
+
         <div>
           <label className="mb-1 block text-xs font-medium text-arena-text-muted" htmlFor="event-name">
             Nome do evento
@@ -135,12 +237,14 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
           </select>
         </div>
 
+        {submitError && <p className="text-xs text-arena-red">{submitError}</p>}
+
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
-            {event ? 'Salvar' : 'Criar evento'}
+            {isSubmitting ? 'Salvando...' : event ? 'Salvar' : 'Criar evento'}
           </Button>
         </div>
       </form>

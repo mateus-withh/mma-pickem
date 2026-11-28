@@ -5,7 +5,12 @@ import { exportBackup, downloadBackup, readBackupFile } from '@/services/backupS
 import { ImportConfirmDialog } from './ImportConfirmDialog'
 import type { BackupData } from '@/types/backup'
 
-export function BackupSection() {
+interface BackupSectionProps {
+  /** Só o admin pode importar (mesclar ou substituir os dados). Exportar é liberado para todos. */
+  canImport?: boolean
+}
+
+export function BackupSection({ canImport = true }: BackupSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [pendingBackup, setPendingBackup] = useState<BackupData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -44,16 +49,20 @@ export function BackupSection() {
         <Button variant="secondary" onClick={handleExport} disabled={isExporting}>
           <Download size={14} /> {isExporting ? 'Exportando...' : 'Exportar backup'}
         </Button>
-        <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
-          <Upload size={14} /> Importar backup
-        </Button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json"
-          className="hidden"
-          onChange={handleFileSelected}
-        />
+        {canImport && (
+          <>
+            <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
+              <Upload size={14} /> Importar backup
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={handleFileSelected}
+            />
+          </>
+        )}
       </div>
 
       {error && (
@@ -64,11 +73,13 @@ export function BackupSection() {
 
       <p className="text-xs text-arena-text-faint">
         O backup exporta todos os dados (perfis, eventos, lutas, apostas, resultados e histórico) em um
-        arquivo JSON (<code>ufc-points-backup-AAAA-MM-DD.json</code>). Ao importar, você escolhe entre
-        mesclar com os dados atuais ou substituir tudo — sempre com confirmação antes de substituir.
+        arquivo JSON (<code>ufc-points-backup-AAAA-MM-DD.json</code>).{' '}
+        {canImport
+          ? 'Ao importar, você escolhe entre mesclar com os dados atuais ou substituir tudo — sempre com confirmação antes de substituir.'
+          : 'Apenas o administrador pode importar backups.'}
       </p>
 
-      {pendingBackup && (
+      {pendingBackup && canImport && (
         <ImportConfirmDialog backup={pendingBackup} onClose={() => setPendingBackup(null)} />
       )}
     </div>

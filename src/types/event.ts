@@ -9,12 +9,14 @@ export type EventStatus = 'DRAFT' | 'OPEN_FOR_BETS' | 'IN_PROGRESS' | 'FINISHED'
 export interface MmaEvent {
   id: string
   name: string
-  /** Data/hora em formato ISO. */
+  /** Data do evento, no formato AAAA-MM-DD (ou data/hora ISO). */
   date: string
   location: string
   arena: string
   type: EventType
   status: EventStatus
+  /** URL pública do banner (Supabase Storage). Opcional. */
+  bannerUrl?: string
   createdAt: string
   updatedAt: string
 }

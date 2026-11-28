@@ -14,11 +14,13 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>
 
 interface ProfileEditDialogProps {
   profile: Profile
+  /** Só o admin pode ativar/desativar um perfil. */
+  canEditActive?: boolean
   onClose: () => void
   onSave: (changes: ProfileFormValues) => Promise<void>
 }
 
-export function ProfileEditDialog({ profile, onClose, onSave }: ProfileEditDialogProps) {
+export function ProfileEditDialog({ profile, canEditActive = true, onClose, onSave }: ProfileEditDialogProps) {
   const {
     register,
     handleSubmit,
@@ -48,14 +50,16 @@ export function ProfileEditDialog({ profile, onClose, onSave }: ProfileEditDialo
           {errors.name && <p className="mt-1 text-xs text-arena-red">{errors.name.message}</p>}
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            {...register('active')}
-            className="h-4 w-4 rounded border-arena-border accent-arena-red"
-          />
-          Perfil ativo
-        </label>
+        {canEditActive && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              {...register('active')}
+              className="h-4 w-4 rounded border-arena-border accent-arena-red"
+            />
+            Perfil ativo
+          </label>
+        )}
 
         <p className="text-xs text-arena-text-faint">
           Avatar poderá ser configurado em uma atualização futura.

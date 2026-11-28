@@ -7,8 +7,9 @@ import { FIGHT_OUTCOME_LABELS } from '@/utils/mmaConstants'
 interface FightResultSummaryProps {
   fight: Fight
   result: FightResult
-  onEdit: () => void
-  onDelete: () => void
+  /** Sem estas funções os botões não aparecem — usado para quem não é admin. */
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
 export function FightResultSummary({ fight, result, onEdit, onDelete }: FightResultSummaryProps) {
@@ -36,22 +37,28 @@ export function FightResultSummary({ fight, result, onEdit, onDelete }: FightRes
             <p className="mt-1 text-xs italic text-arena-text-faint">"{result.notes}"</p>
           )}
         </div>
-        <div className="flex gap-1">
-          <button
-            onClick={onEdit}
-            className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
-            aria-label="Corrigir resultado"
-          >
-            <Pencil size={14} />
-          </button>
-          <button
-            onClick={onDelete}
-            className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
-            aria-label="Remover resultado"
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
+        {(onEdit || onDelete) && (
+          <div className="flex gap-1">
+            {onEdit && (
+              <button
+                onClick={onEdit}
+                className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
+                aria-label="Corrigir resultado"
+              >
+                <Pencil size={14} />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                onClick={onDelete}
+                className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
+                aria-label="Remover resultado"
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

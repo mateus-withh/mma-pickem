@@ -5,8 +5,9 @@ import { formatAmericanOdd } from '@/utils/odds'
 
 interface FightCardProps {
   fight: Fight
-  onEdit: () => void
-  onDelete: () => void
+  /** Sem esta função (ou sem onDelete) o botão correspondente não aparece — usado para quem não é admin. */
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
 export function FightCard({ fight, onEdit, onDelete }: FightCardProps) {
@@ -42,22 +43,28 @@ export function FightCard({ fight, onEdit, onDelete }: FightCardProps) {
         </div>
       </div>
 
-      <div className="mt-4 flex justify-end gap-1 border-t border-arena-border pt-3">
-        <button
-          onClick={onEdit}
-          className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
-          aria-label="Editar luta"
-        >
-          <Pencil size={15} />
-        </button>
-        <button
-          onClick={onDelete}
-          className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
-          aria-label="Excluir luta"
-        >
-          <Trash2 size={15} />
-        </button>
-      </div>
+      {(onEdit || onDelete) && (
+        <div className="mt-4 flex justify-end gap-1 border-t border-arena-border pt-3">
+          {onEdit && (
+            <button
+              onClick={onEdit}
+              className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
+              aria-label="Editar luta"
+            >
+              <Pencil size={15} />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              onClick={onDelete}
+              className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
+              aria-label="Excluir luta"
+            >
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

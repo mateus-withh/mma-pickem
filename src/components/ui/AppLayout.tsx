@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useProfileStore } from '@/store/profileStore'
+import { useMyProfile } from '@/hooks/useMyProfile'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -21,6 +22,8 @@ const NAV_ITEMS = [
 
 export function AppLayout() {
   const init = useProfileStore((state) => state.init)
+  const hasInitialized = useProfileStore((state) => state.hasInitialized)
+  const { myProfile, isAdmin } = useMyProfile()
 
   useEffect(() => {
     init()
@@ -60,7 +63,17 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <div className="mt-auto rounded-lg border border-arena-border bg-arena-surface p-3">
+        <div className="mt-auto space-y-2 rounded-lg border border-arena-border bg-arena-surface p-3">
+          {myProfile ? (
+            <p className="text-xs font-medium text-arena-text">
+              {myProfile.name}
+              {isAdmin && <span className="ml-1 text-arena-red">· Admin</span>}
+            </p>
+          ) : (
+            hasInitialized && (
+              <p className="text-xs text-arena-text-faint">Login ainda sem perfil vinculado.</p>
+            )
+          )}
           <p className="text-xs text-arena-text-faint">
             Moeda fictícia. Sem dinheiro real, sem apostas reais.
           </p>
@@ -75,6 +88,12 @@ export function AppLayout() {
             </div>
             <p className="font-bold text-sm">Pick'em Arena</p>
           </div>
+          {myProfile && (
+            <p className="text-xs text-arena-text-muted">
+              {myProfile.name}
+              {isAdmin && <span className="ml-1 text-arena-red">· Admin</span>}
+            </p>
+          )}
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto">

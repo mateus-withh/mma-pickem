@@ -4,16 +4,19 @@ import { Swords } from 'lucide-react'
 import { useProfileStore } from '@/store/profileStore'
 import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
+import { useMyProfile } from '@/hooks/useMyProfile'
 import { ProfileCard } from '@/components/features/profiles/ProfileCard'
 import { NextEventCard } from '@/components/features/dashboard/NextEventCard'
 import { RankingTable } from '@/components/features/statistics/RankingTable'
 import { ComingSoon } from '@/components/ui/ComingSoon'
+import { groupActiveEvents } from '@/utils/eventDate'
 import { buildRanking, sortRanking } from '@/utils/ranking'
 
 export function DashboardPage() {
   const profiles = useProfileStore((state) => state.profiles)
   const wallets = useProfileStore((state) => state.wallets)
   const isLoadingProfiles = useProfileStore((state) => state.isLoading)
+  const { myProfileId } = useMyProfile()
 
   const events = useEventStore((state) => state.events)
   const fightsByEvent = useEventStore((state) => state.fightsByEvent)
@@ -36,9 +39,14 @@ export function DashboardPage() {
 
   const activeProfiles = profiles.filter((profile) => profile.active)
 
-  const nextEvent = [...events]
-    .filter((event) => event.status !== 'FINISHED')
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+  // o perfil do login atual aparece primeiro
+  const orderedProfiles = [...profiles].sort(
+    (a, b) => Number(b.id === myProfileId) - Number(a.id === myProfileId),
+  )
+
+  const { inProgress, upcoming } = groupActiveEvents(events)
+  const nextEvent = inProgress[0] ?? upcoming[0]
+  const isLive = inProgress.length > 0
 
   const nextEventFights = nextEvent ? (fightsByEvent[nextEvent.id] ?? []) : []
   const nextEventBets = nextEvent ? bets.filter((bet) => bet.eventId === nextEvent.id) : []
@@ -58,12 +66,13 @@ export function DashboardPage() {
           <p className="text-sm text-arena-text-muted">Carregando perfis...</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
-            {profiles.map((profile) => (
+            {orderedProfiles.map((profile) => (
               <ProfileCard
                 key={profile.id}
                 profile={profile}
                 wallet={wallets[profile.id]}
                 statsHref={`/perfis/${profile.id}`}
+                isMe={profile.id === myProfileId}
               />
             ))}
           </div>
@@ -72,7 +81,7 @@ export function DashboardPage() {
 
       <section className="space-y-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-          Próximo evento
+          {isLive ? 'Evento em andamento' : 'Próximo evento'}
         </h2>
         {nextEvent ? (
           <NextEventCard

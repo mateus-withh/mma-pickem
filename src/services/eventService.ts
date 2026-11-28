@@ -21,6 +21,8 @@ export interface CreateEventInput {
   arena: string
   type: EventType
   status: EventStatus
+  /** URL pública do banner; null remove o banner (na edição). */
+  bannerUrl?: string | null
 }
 
 export async function createEvent(input: CreateEventInput): Promise<MmaEvent> {
@@ -39,6 +41,7 @@ export async function createEvent(input: CreateEventInput): Promise<MmaEvent> {
         arena: input.arena.trim(),
         type: input.type,
         status: input.status,
+        banner_url: input.bannerUrl ?? null,
       })
       .select()
       .single(),

@@ -1,10 +1,36 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { History } from 'lucide-react'
+import clsx from 'clsx'
 import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
 import { useProfileStore } from '@/store/profileStore'
 import { HistoryEventCard } from '@/components/features/history/HistoryEventCard'
 import { ComingSoon } from '@/components/ui/ComingSoon'
+import { monthKey, monthLongLabel, monthShortLabel, parseEventDate } from '@/utils/eventDate'
+import type { MmaEvent } from '@/types/event'
+
+interface MonthChipProps {
+  label: string
+  active: boolean
+  onClick: () => void
+}
+
+function MonthChip({ label, active, onClick }: MonthChipProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={clsx(
+        'shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+        active
+          ? 'border-arena-red/40 bg-arena-red/10 text-arena-red'
+          : 'border-arena-border text-arena-text-muted hover:bg-arena-surface-hover hover:text-arena-text',
+      )}
+    >
+      {label}
+    </button>
+  )
+}
 
 export function HistoryPage() {
   const events = useEventStore((state) => state.events)
@@ -18,6 +44,8 @@ export function HistoryPage() {
   const profiles = useProfileStore((state) => state.profiles)
   const activeProfiles = profiles.filter((profile) => profile.active)
 
+  const [selectedMonth, setSelectedMonth] = useState<string>('ALL')
+
   useEffect(() => {
     loadEvents()
     loadBets()
@@ -29,36 +57,77 @@ export function HistoryPage() {
     })
   }, [events, fightsByEvent, loadFights])
 
-  const sortedEvents = [...events].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  // Histórico = eventos finalizados, do mais recente para o mais antigo
+  const finishedEvents = events
+    .filter((event) => event.status === 'FINISHED')
+    .sort((a, b) => parseEventDate(b.date).getTime() - parseEventDate(a.date).getTime())
+
+  const eventsByMonth = new Map<string, MmaEvent[]>()
+  for (const event of finishedEvents) {
+    const key = monthKey(event.date)
+    eventsByMonth.set(key, [...(eventsByMonth.get(key) ?? []), event])
+  }
+  const monthKeys = [...eventsByMonth.keys()]
+
+  // se o mês escolhido deixou de existir (ex.: evento removido), volta para "Todos"
+  const activeFilter = selectedMonth !== 'ALL' && eventsByMonth.has(selectedMonth) ? selectedMonth : 'ALL'
+  const visibleMonthKeys = activeFilter === 'ALL' ? monthKeys : [activeFilter]
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Histórico</h1>
         <p className="text-sm text-arena-text-muted">
-          Todos os eventos, odds usadas, apostas e resultados.
+          Eventos finalizados, odds usadas, apostas e resultados.
         </p>
       </div>
 
-      {sortedEvents.length === 0 ? (
+      {finishedEvents.length === 0 ? (
         <ComingSoon
           icon={History}
-          title="Nenhum evento no histórico ainda"
-          description='Cadastre um evento na aba "Eventos" para vê-lo aparecer aqui.'
+          title="Nenhum evento finalizado ainda"
+          description='Quando um evento for marcado como "Finalizado", ele aparece aqui.'
           phase="Eventos"
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sortedEvents.map((event) => (
-            <HistoryEventCard
-              key={event.id}
-              event={event}
-              fights={fightsByEvent[event.id] ?? []}
-              eventBets={bets.filter((bet) => bet.eventId === event.id)}
-              profiles={activeProfiles}
+        <>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+            <MonthChip
+              label={`Todos (${finishedEvents.length})`}
+              active={activeFilter === 'ALL'}
+              onClick={() => setSelectedMonth('ALL')}
             />
-          ))}
-        </div>
+            {monthKeys.map((key) => (
+              <MonthChip
+                key={key}
+                label={`${monthShortLabel(key)} (${eventsByMonth.get(key)?.length ?? 0})`}
+                active={activeFilter === key}
+                onClick={() => setSelectedMonth(key)}
+              />
+            ))}
+          </div>
+
+          <div className="space-y-8">
+            {visibleMonthKeys.map((key) => (
+              <section key={key} className="space-y-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+                  {monthLongLabel(key)}
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {(eventsByMonth.get(key) ?? []).map((event) => (
+                    <HistoryEventCard
+                      key={event.id}
+                      event={event}
+                      fights={fightsByEvent[event.id] ?? []}
+                      eventBets={bets.filter((bet) => bet.eventId === event.id)}
+                      profiles={activeProfiles}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </>
       )}
     </div>
   )

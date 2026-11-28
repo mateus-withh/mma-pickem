@@ -56,6 +56,7 @@ const eventSchema = z.object({
   arena: z.string(),
   type: z.enum(['PPV', 'FIGHT_NIGHT', 'SPECIAL']),
   status: z.enum(['DRAFT', 'OPEN_FOR_BETS', 'IN_PROGRESS', 'FINISHED']),
+  bannerUrl: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
