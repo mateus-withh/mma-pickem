@@ -22,10 +22,11 @@ export function NextEventCard({ event, fights, bets, profiles }: NextEventCardPr
   return (
     <Link
       to={`/events/${event.id}`}
-      className="block overflow-hidden rounded-2xl border border-arena-border bg-arena-surface p-5 transition-colors hover:border-arena-red/40 hover:bg-arena-surface-hover"
+      className="block overflow-hidden rounded-2xl border border-arena-border bg-arena-surface transition-colors hover:border-arena-red/40 hover:bg-arena-surface-hover md:flex"
     >
-      <EventBanner url={event.bannerUrl} />
+      <EventBanner url={event.bannerUrl} variant="side" />
 
+      <div className="flex-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
@@ -67,6 +68,7 @@ export function NextEventCard({ event, fights, bets, profiles }: NextEventCardPr
           })}
         </div>
       )}
+      </div>
     </Link>
   )
 }

@@ -139,9 +139,10 @@ export function EventDetailPage() {
         <ArrowLeft size={15} /> Voltar para eventos
       </Link>
 
-      <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface p-5">
-        <EventBanner url={event.bannerUrl} />
+      <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface md:flex">
+        <EventBanner url={event.bannerUrl} variant="side" />
 
+        <div className="flex-1 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
@@ -175,6 +176,7 @@ export function EventDetailPage() {
             </Button>
           </div>
         )}
+        </div>
       </div>
 
       <div className="flex items-center justify-between">

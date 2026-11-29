@@ -1,45 +1,59 @@
-const MAX_WIDTH = 1280
+/** Cor de fundo quando a imagem é reduzida e não preenche o quadrado inteiro. */
+export const BANNER_FILL = '#0b0b10'
+
+/** Lado máximo do banner exportado (px). Uma imagem 1200x1200 não perde resolução. */
+export const BANNER_MAX_OUTPUT = 1200
 
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 }
 
+export interface SquareCropParams {
+  /** 1 = a imagem cobre o quadrado; maior que 1 aproxima; menor que 1 mostra a imagem inteira com fundo. */
+  zoom: number
+  /** Deslocamento do centro da imagem em relação ao centro do quadrado, em px de tela. */
+  offsetX: number
+  offsetY: number
+  /** Lado do quadrado de edição na tela, em px. */
+  viewportSize: number
+}
+
 /**
- * Reduz a imagem para no máximo 1280 px de largura e converte para WebP
- * (ou JPEG, em navegadores que não geram WebP). Mantém a proporção.
+ * Desenha, num quadrado, exatamente o que o editor mostra e devolve como WebP
+ * (ou JPEG, em navegadores que não geram WebP).
  */
-export async function compressImage(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Selecione um arquivo de imagem (JPG, PNG ou WebP).')
-  }
+export async function exportSquareCrop(image: HTMLImageElement, params: SquareCropParams): Promise<Blob> {
+  const { zoom, offsetX, offsetY, viewportSize } = params
+  const naturalWidth = image.naturalWidth
+  const naturalHeight = image.naturalHeight
 
-  let bitmap: ImageBitmap
-  try {
-    bitmap = await createImageBitmap(file)
-  } catch {
-    throw new Error('Não foi possível ler essa imagem. Tente outro arquivo (JPG, PNG ou WebP).')
-  }
-
-  const scale = Math.min(1, MAX_WIDTH / bitmap.width)
-  const width = Math.round(bitmap.width * scale)
-  const height = Math.round(bitmap.height * scale)
+  // px de tela por px da imagem
+  const scale = (viewportSize / Math.min(naturalWidth, naturalHeight)) * zoom
+  // lado (em px da imagem original) da área visível no quadrado
+  const visible = viewportSize / scale
+  // não amplia além da resolução original
+  const output = Math.max(1, Math.min(BANNER_MAX_OUTPUT, Math.round(visible)))
+  const k = output / visible
 
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = output
+  canvas.height = output
 
   const context = canvas.getContext('2d')
-  if (!context) {
-    bitmap.close()
-    throw new Error('Não foi possível processar a imagem neste navegador.')
-  }
-  context.drawImage(bitmap, 0, 0, width, height)
-  bitmap.close()
+  if (!context) throw new Error('Não foi possível processar a imagem neste navegador.')
 
-  const webp = await canvasToBlob(canvas, 'image/webp', 0.82)
+  context.fillStyle = BANNER_FILL
+  context.fillRect(0, 0, output, output)
+
+  // canto superior esquerdo da área visível, em px da imagem original
+  const sourceX = naturalWidth / 2 - offsetX / scale - visible / 2
+  const sourceY = naturalHeight / 2 - offsetY / scale - visible / 2
+  context.drawImage(image, -sourceX * k, -sourceY * k, naturalWidth * k, naturalHeight * k)
+
+  const webp = await canvasToBlob(canvas, 'image/webp', 0.85)
   if (webp && webp.type === 'image/webp') return webp
 
-  const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.85)
+  const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.88)
   if (jpeg) return jpeg
 
   throw new Error('Não foi possível converter a imagem.')

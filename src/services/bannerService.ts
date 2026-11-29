@@ -1,11 +1,9 @@
 import { supabase } from '@/lib/supabase'
-import { compressImage } from '@/utils/image'
 
 const BUCKET = 'event-banners'
 
-/** Comprime a imagem, envia para o Storage e devolve a URL pública. Só o admin consegue enviar. */
-export async function uploadEventBanner(file: File): Promise<string> {
-  const blob = await compressImage(file)
+/** Envia o banner (já recortado no editor) para o Storage e devolve a URL pública. Só o admin consegue enviar. */
+export async function uploadEventBanner(blob: Blob): Promise<string> {
   const extension = blob.type === 'image/webp' ? 'webp' : 'jpg'
   // Nome aleatório: cada upload vira uma URL nova (sem cache velho ao trocar o banner).
   const path = `${crypto.randomUUID()}.${extension}`
