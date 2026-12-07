@@ -1,15 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil, Swords } from 'lucide-react'
+import { ArrowLeft, Star, Swords } from 'lucide-react'
 import { useBetStore } from '@/store/betStore'
 import { useProfileStore } from '@/store/profileStore'
 import { useMyProfile } from '@/hooks/useMyProfile'
 import { getFighter, listFighterAppearances, type FighterAppearance } from '@/services/fighterService'
+import {
+  MAX_NOTABLE_FIGHTS,
+  listNotableFights,
+  listRatingsForFighter,
+  setNotableFight,
+} from '@/services/fighterRatingService'
+import { useSyncStore } from '@/store/syncStore'
+import type { FighterNotableFight, FighterRating } from '@/types/fighterRating'
+import { FighterSheetCard } from '@/components/features/fighters/FighterSheetCard'
+import { FighterRatingDialog } from '@/components/features/fighters/FighterRatingDialog'
+import { computeFighterSheet } from '@/utils/fighterOverall'
 import type { Fighter } from '@/types/fighter'
 import { FighterAvatar } from '@/components/features/fights/FighterAvatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { FighterRecordDialog } from '@/components/features/fights/FighterRecordDialog'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { computeBettorLines, computeFighterRecord, didFighterWin, fighterOdd } from '@/utils/fighterStats'
 import { formatEventDate } from '@/utils/eventDate'
@@ -41,28 +51,39 @@ export function FighterPage() {
   const [fighter, setFighter] = useState<Fighter | null | undefined>(undefined)
   const [appearances, setAppearances] = useState<FighterAppearance[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [ratings, setRatings] = useState<FighterRating[]>([])
+  const [notables, setNotables] = useState<FighterNotableFight[]>([])
+  const [ratingTarget, setRatingTarget] = useState<FighterAppearance | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const syncTick = useSyncStore((state) => state.tick)
 
   const bets = useBetStore((state) => state.bets)
   const loadBets = useBetStore((state) => state.loadBets)
   const profiles = useProfileStore((state) => state.profiles)
   const { myProfileId, isAdmin } = useMyProfile()
-  const [isEditingRecord, setIsEditingRecord] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     loadBets()
   }, [loadBets])
 
-  // `bets` muda quando o realtime avisa de qualquer alteração: recarrega as lutas junto.
+  // `syncTick` sobe quando o realtime avisa de qualquer alteração (inclusive do seu amigo).
   useEffect(() => {
     if (!fighterId) return
     let cancelled = false
     setError(null)
-    Promise.all([getFighter(fighterId), listFighterAppearances(fighterId)])
-      .then(([found, list]) => {
+    Promise.all([
+      getFighter(fighterId),
+      listFighterAppearances(fighterId),
+      listRatingsForFighter(fighterId),
+      listNotableFights(fighterId),
+    ])
+      .then(([found, list, ratingRows, notableRows]) => {
         if (cancelled) return
         setFighter(found)
         setAppearances(list)
+        setRatings(ratingRows)
+        setNotables(notableRows)
       })
       .catch((err) => {
         if (cancelled) return
@@ -72,7 +93,22 @@ export function FighterPage() {
     return () => {
       cancelled = true
     }
-  }, [fighterId, bets, reloadKey])
+  }, [fighterId, syncTick, reloadKey])
+
+  const sheet = useMemo(() => computeFighterSheet(ratings), [ratings])
+  const notableIds = useMemo(() => new Set(notables.map((n) => n.fightId)), [notables])
+  const notableAppearances = appearances.filter((a) => notableIds.has(a.fight.id))
+
+  async function toggleNotable(appearance: FighterAppearance) {
+    if (!fighterId) return
+    setActionError(null)
+    try {
+      await setNotableFight(fighterId, appearance.fight.id, !notableIds.has(appearance.fight.id))
+      setReloadKey((key) => key + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Não foi possível destacar a luta.')
+    }
+  }
 
   const record = useMemo(() => computeFighterRecord(appearances), [appearances])
   const activeProfiles = profiles.filter((p) => p.active)
@@ -115,9 +151,6 @@ export function FighterPage() {
   }
 
   const appRecordLabel = `${record.wins}-${record.losses}-${record.draws}`
-  const hasOfficialRecord = fighter.recordWins !== undefined && fighter.recordLosses !== undefined
-  const officialRecordLabel = `${fighter.recordWins ?? 0}-${fighter.recordLosses ?? 0}-${fighter.recordDraws ?? 0}`
-  const officialNoContests = fighter.recordNoContests ?? 0
 
   return (
     <div className="space-y-8">
@@ -137,39 +170,25 @@ export function FighterPage() {
             <h1 className="mt-1 text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl">
               {fighter.name}
             </h1>
-            {hasOfficialRecord && (
-              <p className="mt-3 text-sm text-arena-text-muted">
-                Cartel oficial:{' '}
-                <span className="font-mono text-2xl font-extrabold text-arena-text">
-                  {officialRecordLabel}
-                </span>
-                {officialNoContests > 0 && <span> · {officialNoContests} NC</span>}
-              </p>
-            )}
-            <p
-              className={
-                hasOfficialRecord
-                  ? 'mt-1 text-xs text-arena-text-faint'
-                  : 'mt-3 text-sm text-arena-text-muted'
-              }
-            >
-              Nas apostas do app:{' '}
-              <span className="font-mono font-bold text-arena-text">{appRecordLabel}</span>
+            <p className="mt-3 text-sm text-arena-text-muted">
+              Cartel no app:{' '}
+              <span className="font-mono text-2xl font-extrabold text-arena-text">{appRecordLabel}</span>
               {record.noContests > 0 && <span> · {record.noContests} NC</span>}
             </p>
-            {isAdmin && (
-              <Button variant="secondary" className="mt-3" onClick={() => setIsEditingRecord(true)}>
-                <Pencil size={14} /> {hasOfficialRecord ? 'Editar cartel' : 'Cadastrar cartel'}
-              </Button>
-            )}
+            <p className="mt-1 text-xs text-arena-text-faint">Contado pelos resultados registrados no app.</p>
           </div>
         </div>
       </section>
 
-      {isAdmin && isEditingRecord && (
-        <FighterRecordDialog
-          fighter={fighter}
-          onClose={() => setIsEditingRecord(false)}
+      {ratingTarget && myProfileId && fighterId && (
+        <FighterRatingDialog
+          fighterName={fighter.name}
+          opponentName={ratingTarget.opponent.name}
+          fightId={ratingTarget.fight.id}
+          fighterId={fighterId}
+          profileId={myProfileId}
+          existing={ratings.find((r) => r.fightId === ratingTarget.fight.id && r.profileId === myProfileId)}
+          onClose={() => setRatingTarget(null)}
           onSaved={() => setReloadKey((key) => key + 1)}
         />
       )}
@@ -187,6 +206,78 @@ export function FighterPage() {
           hint={record.timesUnderdog === 1 ? 'vez com odd positiva' : 'vezes com odd positiva'}
         />
         <StatBox label="Zebras" value={String(record.upsetWins)} hint="vitórias como azarão" />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+          Ficha do lutador
+        </h2>
+        <FighterSheetCard sheet={sheet} />
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+            Lutas notáveis
+          </h2>
+          <span className="text-xs text-arena-text-faint">
+            {notableAppearances.length}/{MAX_NOTABLE_FIGHTS}
+          </span>
+        </div>
+        {notableAppearances.length === 0 ? (
+          <p className="text-sm text-arena-text-muted">
+            {isAdmin
+              ? 'Nenhuma luta destacada. Use a estrela no histórico abaixo para escolher até 5.'
+              : 'Nenhuma luta destacada ainda.'}
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {notableAppearances.map((appearance) => {
+              const won = didFighterWin(appearance)
+              const details = [
+                appearance.result?.method,
+                appearance.result?.round ? `Round ${appearance.result.round}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+              return (
+                <div
+                  key={appearance.fight.id}
+                  className={`rounded-2xl border bg-arena-surface p-4 ${
+                    won === true
+                      ? 'border-arena-green/50'
+                      : won === false
+                        ? 'border-arena-red/50'
+                        : 'border-arena-border'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <ResultBadge appearance={appearance} />
+                    <span className="font-mono text-sm font-semibold text-arena-blue">
+                      {formatAmericanOdd(fighterOdd(appearance))}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <FighterAvatar
+                      name={appearance.opponent.name}
+                      photoUrl={appearance.opponent.photoUrl}
+                      size={56}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs text-arena-text-faint">contra</p>
+                      <p className="truncate font-bold">{appearance.opponent.name}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-xs text-arena-text-faint">
+                    {appearance.event?.name ?? 'Evento removido'}
+                    {appearance.event && ` · ${formatEventDate(appearance.event.date)}`}
+                    {details && ` · ${details}`}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </section>
 
       <section className="space-y-3">
@@ -255,6 +346,7 @@ export function FighterPage() {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
           Histórico de lutas
         </h2>
+        {actionError && <p className="text-xs text-arena-red">{actionError}</p>}
         {appearances.length === 0 ? (
           <p className="text-sm text-arena-text-muted">Esse lutador ainda não aparece em nenhuma luta.</p>
         ) : (
@@ -311,6 +403,47 @@ export function FighterPage() {
                     {formatAmericanOdd(fighterOdd(appearance))}
                   </span>
                   <ResultBadge appearance={appearance} />
+                  {appearance.result && myProfileId && (
+                    <Button variant="secondary" onClick={() => setRatingTarget(appearance)}>
+                      <Star
+                        size={14}
+                        className={
+                          ratings.some(
+                            (r) => r.fightId === appearance.fight.id && r.profileId === myProfileId,
+                          )
+                            ? 'fill-arena-gold text-arena-gold'
+                            : ''
+                        }
+                      />
+                      {ratings.some((r) => r.fightId === appearance.fight.id && r.profileId === myProfileId)
+                        ? 'Avaliada'
+                        : 'Avaliar'}
+                    </Button>
+                  )}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => void toggleNotable(appearance)}
+                      className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-gold"
+                      aria-label={
+                        notableIds.has(appearance.fight.id)
+                          ? 'Tirar dos destaques'
+                          : 'Destacar como luta notável'
+                      }
+                      title={
+                        notableIds.has(appearance.fight.id)
+                          ? 'Tirar dos destaques'
+                          : 'Destacar como luta notável'
+                      }
+                    >
+                      <Star
+                        size={18}
+                        className={
+                          notableIds.has(appearance.fight.id) ? 'fill-arena-gold text-arena-gold' : ''
+                        }
+                      />
+                    </button>
+                  )}
                 </div>
               )
             })}

@@ -4,6 +4,7 @@ import type { AppSettings } from './settings'
 import type { MmaEvent } from './event'
 import type { Fight } from './fight'
 import type { Fighter } from './fighter'
+import type { FighterNotableFight, FighterRating } from './fighterRating'
 import type { Bet } from './bet'
 import type { FightResult, ResultAuditEntry } from './fightResult'
 
@@ -18,6 +19,9 @@ export interface BackupData {
   /** Ausente em backups antigos: os lutadores são recriados a partir das lutas. */
   fighters?: Fighter[]
   fights: Fight[]
+  /** Ausentes em backups antigos. */
+  fighterNotableFights?: FighterNotableFight[]
+  fighterRatings?: FighterRating[]
   bets: Bet[]
   results: FightResult[]
   resultAudits: ResultAuditEntry[]

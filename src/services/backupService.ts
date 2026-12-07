@@ -85,10 +85,6 @@ const fighterSchema = z.object({
   id: z.string(),
   name: z.string(),
   photoUrl: z.string().optional(),
-  recordWins: z.number().optional(),
-  recordLosses: z.number().optional(),
-  recordDraws: z.number().optional(),
-  recordNoContests: z.number().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })

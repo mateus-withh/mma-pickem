@@ -31,34 +31,6 @@ export async function setFighterPhoto(fighterId: string, photoUrl: string | null
   void removeFighterPhoto(current.photoUrl)
 }
 
-/** Cartel oficial do lutador, como digitado pelo admin. */
-export interface FighterRecordInput {
-  wins: number
-  losses: number
-  draws: number
-  noContests: number
-}
-
-/** Grava (ou, com null, apaga) o cartel oficial do lutador. */
-export async function setFighterRecord(fighterId: string, record: FighterRecordInput | null): Promise<void> {
-  const check = (value: number) => Number.isInteger(value) && value >= 0
-  if (record && ![record.wins, record.losses, record.draws, record.noContests].every(check)) {
-    throw new Error('O cartel deve ter apenas números inteiros, zero ou maiores.')
-  }
-
-  const patch = record
-    ? {
-        record_wins: record.wins,
-        record_losses: record.losses,
-        record_draws: record.draws,
-        record_no_contests: record.noContests,
-      }
-    : { record_wins: null, record_losses: null, record_draws: null, record_no_contests: null }
-
-  const updated = unwrap(await supabase.from('fighters').update(patch).eq('id', fighterId).select('id'))
-  if (!updated || updated.length === 0) throw new Error('Lutador não encontrado.')
-}
-
 // ---------------------------------------------------------------------
 // Página do lutador
 // ---------------------------------------------------------------------

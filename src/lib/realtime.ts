@@ -7,6 +7,8 @@ const TABLES = [
   'events',
   'fighters',
   'fights',
+  'fighter_notable_fights',
+  'fighter_ratings',
   'bets',
   'results',
   'result_audits',
