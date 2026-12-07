@@ -7,6 +7,7 @@ import {
   History,
   Settings,
   Flame,
+  Users,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useProfileStore } from '@/store/profileStore'
@@ -15,6 +16,7 @@ import { useMyProfile } from '@/hooks/useMyProfile'
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/events', label: 'Eventos', icon: Swords },
+  { to: '/lutadores', label: 'Lutadores', icon: Users },
   { to: '/ranking', label: 'Ranking', icon: Trophy },
   { to: '/historico', label: 'Histórico', icon: History },
   { to: '/configuracoes', label: 'Configurações', icon: Settings },

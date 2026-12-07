@@ -8,6 +8,7 @@ import { HistoryPage } from '@/pages/HistoryPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { FighterPage } from '@/pages/FighterPage'
+import { FightersPage } from '@/pages/FightersPage'
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route path="historico" element={<HistoryPage />} />
         <Route path="configuracoes" element={<SettingsPage />} />
         <Route path="perfis/:profileId" element={<ProfilePage />} />
+        <Route path="lutadores" element={<FightersPage />} />
         <Route path="lutadores/:fighterId" element={<FighterPage />} />
       </Route>
     </Routes>

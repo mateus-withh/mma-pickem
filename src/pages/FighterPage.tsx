@@ -120,10 +120,10 @@ export function FighterPage() {
 
   const back = (
     <Link
-      to="/events"
+      to="/lutadores"
       className="inline-flex items-center gap-1.5 text-sm text-arena-text-muted hover:text-arena-text"
     >
-      <ArrowLeft size={15} /> Voltar para eventos
+      <ArrowLeft size={15} /> Voltar para lutadores
     </Link>
   )
 
