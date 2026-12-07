@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import { Calendar, ChevronDown, MapPin } from 'lucide-react'
 import type { MmaEvent } from '@/types/event'
@@ -15,7 +16,21 @@ interface MainEventHeroProps {
   scrollToId: string
 }
 
-const PARTICLES = new Set(['de', 'da', 'do', 'dos', 'das', 'du', 'van', 'von', 'der', 'le', 'la', 'di', 'del'])
+const PARTICLES = new Set([
+  'de',
+  'da',
+  'do',
+  'dos',
+  'das',
+  'du',
+  'van',
+  'von',
+  'der',
+  'le',
+  'la',
+  'di',
+  'del',
+])
 
 /** Sobrenome para o título grande (ex: "Charles Oliveira" -> "OLIVEIRA", "Alex Da Silva" -> "DA SILVA"). */
 function titleName(fullName: string): string {
@@ -64,7 +79,10 @@ function HeroPhoto({
           alt={name}
           onError={() => setFailed(true)}
           referrerPolicy="no-referrer"
-          className={clsx('h-full w-full object-cover', side === 'left' ? 'object-[50%_15%]' : 'object-[50%_15%]')}
+          className={clsx(
+            'h-full w-full object-cover',
+            side === 'left' ? 'object-[50%_15%]' : 'object-[50%_15%]',
+          )}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-7xl font-black text-white/15 sm:text-9xl">
@@ -72,6 +90,16 @@ function HeroPhoto({
         </div>
       )}
     </div>
+  )
+}
+
+/** Envolve a foto num link para a página do lutador, quando ele está cadastrado. */
+function LinkIf({ id, children }: { id?: string; children: React.ReactNode }) {
+  if (!id) return <div className="h-full">{children}</div>
+  return (
+    <Link to={`/lutadores/${id}`} className="block h-full">
+      {children}
+    </Link>
   )
 }
 
@@ -86,18 +114,22 @@ export function MainEventHero({ event, fight, winner = null, scrollToId }: MainE
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_0%_30%,var(--color-arena-red)_0%,transparent_70%),radial-gradient(60%_80%_at_100%_30%,var(--color-arena-blue)_0%,transparent_70%)] opacity-30" />
 
       <div className="grid h-[460px] grid-cols-2 sm:h-[540px] lg:h-[600px]">
-        <HeroPhoto
-          name={fight.fighterAName}
-          url={fight.fighterAPhotoUrl}
-          side="left"
-          dimmed={winner === 'FIGHTER_B'}
-        />
-        <HeroPhoto
-          name={fight.fighterBName}
-          url={fight.fighterBPhotoUrl}
-          side="right"
-          dimmed={winner === 'FIGHTER_A'}
-        />
+        <LinkIf id={fight.fighterAId}>
+          <HeroPhoto
+            name={fight.fighterAName}
+            url={fight.fighterAPhotoUrl}
+            side="left"
+            dimmed={winner === 'FIGHTER_B'}
+          />
+        </LinkIf>
+        <LinkIf id={fight.fighterBId}>
+          <HeroPhoto
+            name={fight.fighterBName}
+            url={fight.fighterBPhotoUrl}
+            side="right"
+            dimmed={winner === 'FIGHTER_A'}
+          />
+        </LinkIf>
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-gradient-to-t from-arena-bg via-arena-bg/85 to-transparent px-4 pb-8 pt-40 text-center">

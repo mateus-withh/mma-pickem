@@ -3,7 +3,7 @@ import { ImagePlus, Link2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { BannerCropDialog } from '@/components/features/events/BannerCropDialog'
 import { FighterAvatar } from './FighterAvatar'
-import { uploadFighterPhoto, removeFighterPhoto } from '@/services/fighterPhotoService'
+import { uploadFighterPhoto } from '@/services/fighterPhotoService'
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024
 const PHOTO_MAX_OUTPUT = 600
@@ -46,10 +46,7 @@ export function FighterPhotoField({ fighterName, label, value, onChange }: Fight
     setIsUploading(true)
     setError(null)
     try {
-      const previous = value
-      const url = await uploadFighterPhoto(blob)
-      onChange(url)
-      void removeFighterPhoto(previous)
+      onChange(await uploadFighterPhoto(blob))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível enviar a foto.')
     } finally {
@@ -61,14 +58,12 @@ export function FighterPhotoField({ fighterName, label, value, onChange }: Fight
     const url = linkDraft.trim()
     if (!/^https?:\/\/\S+$/i.test(url)) return setError('Cole um link completo, começando com https://')
     setError(null)
-    void removeFighterPhoto(value)
     onChange(url)
     setLinkDraft('')
     setShowLink(false)
   }
 
   function handleRemove() {
-    void removeFighterPhoto(value)
     onChange(null)
   }
 

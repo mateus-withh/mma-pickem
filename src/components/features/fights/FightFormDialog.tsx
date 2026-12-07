@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -6,6 +6,8 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { WEIGHT_CLASSES } from '@/utils/mmaConstants'
 import { FighterPhotoField } from './FighterPhotoField'
+import { listFighters } from '@/services/fighterService'
+import type { Fighter } from '@/types/fighter'
 import type { Fight } from '@/types/fight'
 
 const oddSchema = z
@@ -74,6 +76,35 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
   const nameA = watch('fighterAName')
   const nameB = watch('fighterBName')
 
+  // Lutadores já cadastrados: sugestão ao digitar e foto preenchida sozinha
+  const [fighters, setFighters] = useState<Fighter[] | null>(null)
+  const [touchedA, setTouchedA] = useState(false)
+  const [touchedB, setTouchedB] = useState(false)
+
+  useEffect(() => {
+    listFighters()
+      .then(setFighters)
+      .catch(() => {
+        // sem a lista não dá para preencher fotos; as fotos atuais ficam como estão
+      })
+  }, [])
+
+  function photoFor(name: string): string | null {
+    const wanted = name.trim().toLowerCase()
+    return fighters?.find((f) => f.name.trim().toLowerCase() === wanted)?.photoUrl ?? null
+  }
+
+  // Só mexe na foto depois que a lista carregou e enquanto você não escolheu uma foto à mão.
+  useEffect(() => {
+    if (fighters && !touchedA) setPhotoA(photoFor(nameA ?? ''))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameA, fighters, touchedA])
+
+  useEffect(() => {
+    if (fighters && !touchedB) setPhotoB(photoFor(nameB ?? ''))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nameB, fighters, touchedB])
+
   async function onSubmit(values: FightFormValues) {
     await onSave({ ...values, fighterAPhotoUrl: photoA, fighterBPhotoUrl: photoB })
     onClose()
@@ -90,6 +121,8 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
             <input
               id="fighter-a"
               {...register('fighterAName')}
+              list="fighters-datalist"
+              autoComplete="off"
               placeholder="Ex: Ilia Topuria"
               className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
@@ -104,6 +137,8 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
             <input
               id="fighter-b"
               {...register('fighterBName')}
+              list="fighters-datalist"
+              autoComplete="off"
               placeholder="Ex: Justin Gaethje"
               className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
@@ -114,9 +149,35 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <FighterPhotoField label="Foto do Lutador A" fighterName={nameA} value={photoA} onChange={setPhotoA} />
-          <FighterPhotoField label="Foto do Lutador B" fighterName={nameB} value={photoB} onChange={setPhotoB} />
+          <FighterPhotoField
+            label="Foto do Lutador A"
+            fighterName={nameA}
+            value={photoA}
+            onChange={(url) => {
+              setTouchedA(true)
+              setPhotoA(url)
+            }}
+          />
+          <FighterPhotoField
+            label="Foto do Lutador B"
+            fighterName={nameB}
+            value={photoB}
+            onChange={(url) => {
+              setTouchedB(true)
+              setPhotoB(url)
+            }}
+          />
         </div>
+
+        <datalist id="fighters-datalist">
+          {(fighters ?? []).map((f) => (
+            <option key={f.id} value={f.name} />
+          ))}
+        </datalist>
+        <p className="-mt-1 text-xs text-arena-text-faint">
+          A foto fica salva no lutador: ao escolher um nome já cadastrado, ela aparece sozinha e vale para
+          todas as lutas dele.
+        </p>
 
         <div className="grid grid-cols-2 gap-3">
           <div>

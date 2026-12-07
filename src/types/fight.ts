@@ -3,7 +3,10 @@ export interface Fight {
   eventId: string
   fighterAName: string
   fighterBName: string
-  /** Foto do lutador (URL pública); ausente = mostra as iniciais. */
+  /** Lutadores cadastrados (tabela fighters); o banco vincula pelo nome. */
+  fighterAId?: string
+  fighterBId?: string
+  /** Foto do lutador (vem do cadastro do lutador); ausente = mostra as iniciais. */
   fighterAPhotoUrl?: string
   fighterBPhotoUrl?: string
   weightClass: string

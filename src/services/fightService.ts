@@ -1,14 +1,33 @@
 import { supabase } from '@/lib/supabase'
-import { fromRow, fromRows, toRow, unwrap } from '@/lib/supabaseHelpers'
+import { fromRow, toRow, unwrap } from '@/lib/supabaseHelpers'
 import { generateId } from '@/utils/id'
 import { isValidAmericanOdd } from '@/utils/odds'
+import { setFighterPhoto } from '@/services/fighterService'
 import type { Fight } from '@/types/fight'
+
+/** A foto vem do cadastro do lutador (join), não da luta. */
+const FIGHT_SELECT =
+  '*, fighter_a:fighters!fights_fighter_a_id_fkey(photo_url), fighter_b:fighters!fights_fighter_b_id_fkey(photo_url)'
+
+type FightRowWithFighters = Record<string, unknown> & {
+  fighter_a?: { photo_url: string | null } | null
+  fighter_b?: { photo_url: string | null } | null
+}
+
+function toFight(row: FightRowWithFighters): Fight {
+  const { fighter_a, fighter_b, ...fightRow } = row
+  return {
+    ...fromRow<Fight>(fightRow),
+    fighterAPhotoUrl: fighter_a?.photo_url ?? undefined,
+    fighterBPhotoUrl: fighter_b?.photo_url ?? undefined,
+  }
+}
 
 export async function listFightsByEvent(eventId: string): Promise<Fight[]> {
   const rows = unwrap(
-    await supabase.from('fights').select('*').eq('event_id', eventId).order('card_position'),
-  )
-  return fromRows<Fight>(rows)
+    await supabase.from('fights').select(FIGHT_SELECT).eq('event_id', eventId).order('card_position'),
+  ) as unknown as FightRowWithFighters[]
+  return rows.map(toFight)
 }
 
 export interface CreateFightInput {
@@ -23,7 +42,7 @@ export interface CreateFightInput {
   isTitleFight: boolean
   oddFighterA: number
   oddFighterB: number
-  /** URL da foto (Storage ou link externo); null apaga a foto ao editar. */
+  /** Foto do lutador (Storage ou link externo); fica salva no cadastro do lutador. null remove a foto. */
   fighterAPhotoUrl?: string | null
   fighterBPhotoUrl?: string | null
 }
@@ -57,11 +76,12 @@ function assertValidFightInput(input: CreateFightInput | UpdateFightInput): void
 export async function createFight(input: CreateFightInput): Promise<Fight> {
   assertValidFightInput(input)
 
+  const { fighterAPhotoUrl, fighterBPhotoUrl, ...fightInput } = input
   const row = unwrap(
     await supabase
       .from('fights')
       .insert({
-        ...toRow(input),
+        ...toRow(fightInput),
         id: generateId(),
         fighter_a_name: input.fighterAName.trim(),
         fighter_b_name: input.fighterBName.trim(),
@@ -69,7 +89,20 @@ export async function createFight(input: CreateFightInput): Promise<Fight> {
       .select()
       .single(),
   )
-  return fromRow<Fight>(row)
+
+  // o banco já achou (ou criou) os lutadores pelo nome; agora grava as fotos
+  const created = fromRow<Fight>(row)
+  await syncPhotos(created, fighterAPhotoUrl, fighterBPhotoUrl)
+  return created
+}
+
+async function syncPhotos(
+  fight: Pick<Fight, 'fighterAId' | 'fighterBId'>,
+  photoA: string | null | undefined,
+  photoB: string | null | undefined,
+): Promise<void> {
+  if (photoA !== undefined && fight.fighterAId) await setFighterPhoto(fight.fighterAId, photoA)
+  if (photoB !== undefined && fight.fighterBId) await setFighterPhoto(fight.fighterBId, photoB)
 }
 
 export type UpdateFightInput = Partial<Omit<CreateFightInput, 'eventId'>>
@@ -77,12 +110,17 @@ export type UpdateFightInput = Partial<Omit<CreateFightInput, 'eventId'>>
 export async function updateFight(id: string, changes: UpdateFightInput): Promise<void> {
   assertValidFightInput(changes)
 
-  const patch: UpdateFightInput = { ...changes }
+  const { fighterAPhotoUrl, fighterBPhotoUrl, ...fightChanges } = changes
+  const patch: Omit<UpdateFightInput, 'fighterAPhotoUrl' | 'fighterBPhotoUrl'> = { ...fightChanges }
   if (patch.fighterAName !== undefined) patch.fighterAName = patch.fighterAName.trim()
   if (patch.fighterBName !== undefined) patch.fighterBName = patch.fighterBName.trim()
 
-  const updated = unwrap(await supabase.from('fights').update(toRow(patch)).eq('id', id).select('id'))
+  const updated = unwrap(
+    await supabase.from('fights').update(toRow(patch)).eq('id', id).select('id, fighter_a_id, fighter_b_id'),
+  )
   if (!updated || updated.length === 0) throw new Error('Luta não encontrada.')
+
+  await syncPhotos(fromRow<Fight>(updated[0]), fighterAPhotoUrl, fighterBPhotoUrl)
 }
 
 /** O banco bloqueia a exclusão de uma luta que já tem apostas. */

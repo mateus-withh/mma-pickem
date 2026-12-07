@@ -5,6 +5,7 @@ const TABLES = [
   'transactions',
   'app_settings',
   'events',
+  'fighters',
   'fights',
   'bets',
   'results',

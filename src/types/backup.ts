@@ -3,6 +3,7 @@ import type { Transaction } from './transaction'
 import type { AppSettings } from './settings'
 import type { MmaEvent } from './event'
 import type { Fight } from './fight'
+import type { Fighter } from './fighter'
 import type { Bet } from './bet'
 import type { FightResult, ResultAuditEntry } from './fightResult'
 
@@ -14,6 +15,8 @@ export interface BackupData {
   transactions: Transaction[]
   settings: AppSettings[]
   events: MmaEvent[]
+  /** Ausente em backups antigos: os lutadores são recriados a partir das lutas. */
+  fighters?: Fighter[]
   fights: Fight[]
   bets: Bet[]
   results: FightResult[]

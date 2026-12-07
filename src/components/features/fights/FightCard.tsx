@@ -1,4 +1,5 @@
 import { Pencil, Trash2, Crown, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import type { Fight } from '@/types/fight'
 import { Badge } from '@/components/ui/Badge'
@@ -20,10 +21,12 @@ interface CornerProps {
   odd: number
   state: 'won' | 'lost' | 'neutral'
   side: 'A' | 'B'
+  /** Quando informado, a foto vira link para a página do lutador. */
+  fighterId?: string
 }
 
-function Corner({ name, photoUrl, odd, state, side }: CornerProps) {
-  return (
+function Corner({ name, photoUrl, odd, state, side, fighterId }: CornerProps) {
+  const card = (
     <div
       className={clsx(
         'relative mx-auto w-full min-w-0 max-w-[15rem] overflow-hidden rounded-2xl border bg-gradient-to-b',
@@ -45,6 +48,17 @@ function Corner({ name, photoUrl, odd, state, side }: CornerProps) {
         </span>
       </div>
     </div>
+  )
+
+  if (!fighterId) return card
+  return (
+    <Link
+      to={`/lutadores/${fighterId}`}
+      className="block min-w-0 transition-transform hover:scale-[1.02]"
+      aria-label={`Ver página de ${name}`}
+    >
+      {card}
+    </Link>
   )
 }
 
@@ -77,8 +91,13 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           odd={fight.oddFighterA}
           state={stateA}
           side="A"
+          fighterId={fight.fighterAId}
         />
-        <span className={'self-center rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint'}>
+        <span
+          className={
+            'self-center rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint'
+          }
+        >
           VS
         </span>
         <Corner
@@ -87,6 +106,7 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           odd={fight.oddFighterB}
           state={stateB}
           side="B"
+          fighterId={fight.fighterBId}
         />
       </div>
 

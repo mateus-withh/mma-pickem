@@ -6,6 +6,7 @@ import type {
   Bet,
   BackupData,
   Fight,
+  Fighter,
   FightOutcome,
   FightResult,
   MmaEvent,
@@ -66,8 +67,8 @@ const fightSchema = z.object({
   eventId: z.string(),
   fighterAName: z.string(),
   fighterBName: z.string(),
-  fighterAPhotoUrl: z.string().optional(),
-  fighterBPhotoUrl: z.string().optional(),
+  fighterAId: z.string().optional(),
+  fighterBId: z.string().optional(),
   weightClass: z.string(),
   rounds: z.union([z.literal(3), z.literal(5)]),
   cardPosition: z.number(),
@@ -76,6 +77,18 @@ const fightSchema = z.object({
   isTitleFight: z.boolean(),
   oddFighterA: z.number(),
   oddFighterB: z.number(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+const fighterSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  photoUrl: z.string().optional(),
+  recordWins: z.number().optional(),
+  recordLosses: z.number().optional(),
+  recordDraws: z.number().optional(),
+  recordNoContests: z.number().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -126,6 +139,8 @@ const backupDataSchema = z.object({
   transactions: z.array(transactionSchema),
   settings: z.array(settingsSchema),
   events: z.array(eventSchema),
+  // ausente em backups antigos: os lutadores são recriados a partir das lutas
+  fighters: z.array(fighterSchema).optional(),
   fights: z.array(fightSchema),
   bets: z.array(betSchema),
   results: z.array(resultSchema),
@@ -139,11 +154,12 @@ async function fetchTable<T>(table: string): Promise<T[]> {
 
 /** Exporta TODOS os dados que estão hoje no Supabase. */
 export async function exportBackup(): Promise<BackupData> {
-  const [profiles, transactions, settings, events, fights, bets, results, auditRows] = await Promise.all([
+  const [profiles, transactions, settings, events, fighters, fights, bets, results, auditRows] = await Promise.all([
     fetchTable<Profile>('profiles'),
     fetchTable<Transaction>('transactions'),
     fetchTable<AppSettings>('app_settings'),
     fetchTable<MmaEvent>('events'),
+    fetchTable<Fighter>('fighters'),
     fetchTable<Fight>('fights'),
     fetchTable<Bet>('bets'),
     fetchTable<FightResult>('results'),
@@ -163,6 +179,7 @@ export async function exportBackup(): Promise<BackupData> {
     transactions,
     settings,
     events,
+    fighters,
     fights,
     bets,
     results,
@@ -227,6 +244,7 @@ export async function importBackup(data: BackupData, mode: ImportMode): Promise<
     profiles: data.profiles.map((row) => toRow(row)),
     app_settings: data.settings.map((row) => toRow(row)),
     events: data.events.map((row) => toRow(row)),
+    fighters: (data.fighters ?? []).map((row) => toRow(row)),
     fights: data.fights.map((row) => toRow(row)),
     bets: data.bets.map((row) => toRow(row)),
     transactions: data.transactions.map((row) => toRow(row)),
