@@ -14,31 +14,33 @@ interface FightCardProps {
   onDelete?: () => void
 }
 
-const PHOTO_SIZE = 112
-
 interface CornerProps {
   name: string
   photoUrl?: string
   odd: number
   state: 'won' | 'lost' | 'neutral'
+  side: 'A' | 'B'
 }
 
-function Corner({ name, photoUrl, odd, state }: CornerProps) {
+function Corner({ name, photoUrl, odd, state, side }: CornerProps) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+    <div
+      className={clsx(
+        'relative mx-auto w-full min-w-0 max-w-[15rem] overflow-hidden rounded-2xl border bg-gradient-to-b',
+        side === 'A' ? 'from-arena-red/25 to-arena-surface' : 'from-arena-blue/25 to-arena-surface',
+        state === 'won' ? 'border-arena-green' : 'border-arena-border',
+        state === 'lost' && 'opacity-45 grayscale',
+      )}
+    >
       <FighterAvatar
         name={name}
         photoUrl={photoUrl}
-        size={PHOTO_SIZE}
-        className={clsx(
-          'border-2 border-arena-border shadow-lg',
-          state === 'won' && 'border-arena-green shadow-arena-green/20',
-          state === 'lost' && 'opacity-40 grayscale',
-        )}
+        shape="portrait"
+        className="w-full rounded-none border-0 bg-transparent text-6xl"
       />
-      <div className="min-w-0">
-        <p className="text-base font-extrabold leading-tight sm:text-lg">{name}</p>
-        <span className="mt-1.5 inline-block rounded-full bg-arena-blue/10 px-2.5 py-0.5 font-mono text-sm font-semibold text-arena-blue">
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-3 pt-10 text-center">
+        <p className="text-base font-extrabold leading-tight sm:text-lg xl:text-xl">{name}</p>
+        <span className="mt-1 inline-block rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-sm font-semibold text-arena-blue">
           {formatAmericanOdd(odd)}
         </span>
       </div>
@@ -74,8 +76,9 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           photoUrl={fight.fighterAPhotoUrl}
           odd={fight.oddFighterA}
           state={stateA}
+          side="A"
         />
-        <span className="mt-12 rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint">
+        <span className={'self-center rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint'}>
           VS
         </span>
         <Corner
@@ -83,6 +86,7 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           photoUrl={fight.fighterBPhotoUrl}
           odd={fight.oddFighterB}
           state={stateB}
+          side="B"
         />
       </div>
 
