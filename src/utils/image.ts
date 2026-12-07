@@ -16,6 +16,8 @@ export interface SquareCropParams {
   offsetY: number
   /** Lado do quadrado de edição na tela, em px. */
   viewportSize: number
+  /** Lado máximo da imagem exportada (padrão: BANNER_MAX_OUTPUT). */
+  maxOutput?: number
 }
 
 /**
@@ -23,7 +25,7 @@ export interface SquareCropParams {
  * (ou JPEG, em navegadores que não geram WebP).
  */
 export async function exportSquareCrop(image: HTMLImageElement, params: SquareCropParams): Promise<Blob> {
-  const { zoom, offsetX, offsetY, viewportSize } = params
+  const { zoom, offsetX, offsetY, viewportSize, maxOutput = BANNER_MAX_OUTPUT } = params
   const naturalWidth = image.naturalWidth
   const naturalHeight = image.naturalHeight
 
@@ -32,7 +34,7 @@ export async function exportSquareCrop(image: HTMLImageElement, params: SquareCr
   // lado (em px da imagem original) da área visível no quadrado
   const visible = viewportSize / scale
   // não amplia além da resolução original
-  const output = Math.max(1, Math.min(BANNER_MAX_OUTPUT, Math.round(visible)))
+  const output = Math.max(1, Math.min(maxOutput, Math.round(visible)))
   const k = output / visible
 
   const canvas = document.createElement('canvas')

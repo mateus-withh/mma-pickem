@@ -31,13 +31,13 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-arena-bg text-arena-text flex">
-      <aside className="hidden md:flex md:w-64 md:flex-col border-r border-arena-border bg-arena-surface/60 p-4">
+      <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col border-r border-arena-border bg-[#0f0f14] p-4">
         <div className="flex items-center gap-2 px-2 py-3 mb-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-arena-red/15 text-arena-red">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-arena-red text-white shadow-[0_0_24px_-4px_var(--color-arena-red)]">
             <Flame size={20} strokeWidth={2.5} />
           </div>
           <div>
-            <p className="font-bold leading-tight tracking-tight">Pick'em Arena</p>
+            <p className="font-extrabold uppercase leading-tight tracking-wide">Pick'em Arena</p>
             <p className="text-xs text-arena-text-faint leading-tight">UFC Points League</p>
           </div>
         </div>
@@ -50,10 +50,10 @@ export function AppLayout() {
               end={end}
               className={({ isActive }) =>
                 clsx(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-arena-red/10 text-arena-red'
-                    : 'text-arena-text-muted hover:bg-arena-surface-hover hover:text-arena-text',
+                    ? 'bg-arena-surface-hover text-white [&>svg]:text-arena-red'
+                    : 'text-arena-text-muted hover:bg-arena-surface-hover/60 hover:text-arena-text',
                 )
               }
             >
@@ -63,12 +63,17 @@ export function AppLayout() {
           ))}
         </nav>
 
-        <div className="mt-auto space-y-2 rounded-lg border border-arena-border bg-arena-surface p-3">
+        <div className="mt-auto space-y-2 rounded-xl border border-arena-border bg-arena-surface p-3">
           {myProfile ? (
-            <p className="text-xs font-medium text-arena-text">
-              {myProfile.name}
-              {isAdmin && <span className="ml-1 text-arena-red">· Admin</span>}
-            </p>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-arena-surface-hover text-xs font-bold">
+                {myProfile.name.slice(0, 1).toUpperCase()}
+              </div>
+              <div className="leading-tight">
+                <p className="text-sm font-semibold text-arena-text">{myProfile.name}</p>
+                {isAdmin && <p className="text-[11px] text-arena-red">Admin</p>}
+              </div>
+            </div>
           ) : (
             hasInitialized && (
               <p className="text-xs text-arena-text-faint">Login ainda sem perfil vinculado.</p>
@@ -96,11 +101,11 @@ export function AppLayout() {
           )}
         </header>
 
-        <main className="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 md:px-10 md:py-8 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>
 
-        <nav className="md:hidden sticky bottom-0 border-t border-arena-border bg-arena-surface/95 backdrop-blur flex justify-around py-2">
+        <nav className="md:hidden sticky bottom-0 border-t border-arena-border bg-[#0f0f14]/95 backdrop-blur flex justify-around py-2">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

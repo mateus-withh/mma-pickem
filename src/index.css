@@ -2,20 +2,20 @@
 
 @theme {
   /* Brand: "Pick'em Arena" — an original combat-sports identity (not UFC's). */
-  --color-arena-bg: #0a0b0d;
-  --color-arena-surface: #131519;
-  --color-arena-surface-hover: #1b1e24;
-  --color-arena-border: #24272e;
+  --color-arena-bg: #0a0a0d;
+  --color-arena-surface: #12121a;
+  --color-arena-surface-hover: #1a1a22;
+  --color-arena-border: #1e1e27;
 
-  --color-arena-red: #ff3b3b;
-  --color-arena-red-dim: #7a1f1f;
-  --color-arena-gold: #f2b705;
-  --color-arena-green: #2ee6a6;
+  --color-arena-red: #e5252f;
+  --color-arena-red-dim: #7a1218;
+  --color-arena-gold: #f5c542;
+  --color-arena-green: #3ddc84;
   --color-arena-blue: #3b9dff;
 
   --color-arena-text: #f4f5f7;
-  --color-arena-text-muted: #9aa0ab;
-  --color-arena-text-faint: #5c6270;
+  --color-arena-text-muted: #9a9aa8;
+  --color-arena-text-faint: #666676;
 
   --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
 }

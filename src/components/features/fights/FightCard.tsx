@@ -1,16 +1,55 @@
 import { Pencil, Trash2, Crown, Star } from 'lucide-react'
+import clsx from 'clsx'
 import type { Fight } from '@/types/fight'
 import { Badge } from '@/components/ui/Badge'
 import { formatAmericanOdd } from '@/utils/odds'
+import { FighterAvatar } from './FighterAvatar'
 
 interface FightCardProps {
   fight: Fight
+  /** Quando a luta já tem resultado: quem venceu (o outro lutador fica apagado). Empate/sem resultado: omitir. */
+  winner?: 'FIGHTER_A' | 'FIGHTER_B' | null
   /** Sem esta função (ou sem onDelete) o botão correspondente não aparece — usado para quem não é admin. */
   onEdit?: () => void
   onDelete?: () => void
 }
 
-export function FightCard({ fight, onEdit, onDelete }: FightCardProps) {
+const PHOTO_SIZE = 112
+
+interface CornerProps {
+  name: string
+  photoUrl?: string
+  odd: number
+  state: 'won' | 'lost' | 'neutral'
+}
+
+function Corner({ name, photoUrl, odd, state }: CornerProps) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+      <FighterAvatar
+        name={name}
+        photoUrl={photoUrl}
+        size={PHOTO_SIZE}
+        className={clsx(
+          'border-2 border-arena-border shadow-lg',
+          state === 'won' && 'border-arena-green shadow-arena-green/20',
+          state === 'lost' && 'opacity-40 grayscale',
+        )}
+      />
+      <div className="min-w-0">
+        <p className="text-base font-extrabold leading-tight sm:text-lg">{name}</p>
+        <span className="mt-1.5 inline-block rounded-full bg-arena-blue/10 px-2.5 py-0.5 font-mono text-sm font-semibold text-arena-blue">
+          {formatAmericanOdd(odd)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardProps) {
+  const stateA = winner === 'FIGHTER_A' ? 'won' : winner === 'FIGHTER_B' ? 'lost' : 'neutral'
+  const stateB = winner === 'FIGHTER_B' ? 'won' : winner === 'FIGHTER_A' ? 'lost' : 'neutral'
+
   return (
     <div className="rounded-2xl border border-arena-border bg-arena-surface p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -29,18 +68,22 @@ export function FightCard({ fight, onEdit, onDelete }: FightCardProps) {
         <span className="text-xs text-arena-text-faint">· {fight.rounds} rounds</span>
       </div>
 
-      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <div className="text-right">
-          <p className="font-semibold leading-tight">{fight.fighterAName}</p>
-          <p className="mt-1 text-sm font-mono text-arena-blue">{formatAmericanOdd(fight.oddFighterA)}</p>
-        </div>
-        <span className="rounded-full bg-arena-surface-hover px-2 py-1 text-xs font-bold text-arena-text-faint">
+      <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+        <Corner
+          name={fight.fighterAName}
+          photoUrl={fight.fighterAPhotoUrl}
+          odd={fight.oddFighterA}
+          state={stateA}
+        />
+        <span className="mt-12 rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint">
           VS
         </span>
-        <div className="text-left">
-          <p className="font-semibold leading-tight">{fight.fighterBName}</p>
-          <p className="mt-1 text-sm font-mono text-arena-blue">{formatAmericanOdd(fight.oddFighterB)}</p>
-        </div>
+        <Corner
+          name={fight.fighterBName}
+          photoUrl={fight.fighterBPhotoUrl}
+          odd={fight.oddFighterB}
+          state={stateB}
+        />
       </div>
 
       {(onEdit || onDelete) && (

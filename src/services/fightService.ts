@@ -23,6 +23,9 @@ export interface CreateFightInput {
   isTitleFight: boolean
   oddFighterA: number
   oddFighterB: number
+  /** URL da foto (Storage ou link externo); null apaga a foto ao editar. */
+  fighterAPhotoUrl?: string | null
+  fighterBPhotoUrl?: string | null
 }
 
 function assertValidFightInput(input: CreateFightInput | UpdateFightInput): void {

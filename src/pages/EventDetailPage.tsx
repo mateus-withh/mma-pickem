@@ -210,6 +210,9 @@ export function EventDetailPage() {
               <div key={fight.id}>
                 <FightCard
                   fight={fight}
+                  winner={
+                    result?.outcome === 'FIGHTER_A' || result?.outcome === 'FIGHTER_B' ? result.outcome : null
+                  }
                   onEdit={isAdmin ? () => setFightDialog({ mode: 'edit', fight }) : undefined}
                   onDelete={isAdmin ? () => handleDeleteFight(fight) : undefined}
                 />

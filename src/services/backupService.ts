@@ -66,6 +66,8 @@ const fightSchema = z.object({
   eventId: z.string(),
   fighterAName: z.string(),
   fighterBName: z.string(),
+  fighterAPhotoUrl: z.string().optional(),
+  fighterBPhotoUrl: z.string().optional(),
   weightClass: z.string(),
   rounds: z.union([z.literal(3), z.literal(5)]),
   cardPosition: z.number(),

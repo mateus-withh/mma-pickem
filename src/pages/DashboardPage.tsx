@@ -56,7 +56,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
         <p className="text-sm text-arena-text-muted">Visão geral dos perfis, próximo evento e ranking.</p>
       </div>
 

@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { WEIGHT_CLASSES } from '@/utils/mmaConstants'
+import { FighterPhotoField } from './FighterPhotoField'
 import type { Fight } from '@/types/fight'
 
 const oddSchema = z
@@ -32,17 +34,24 @@ const fightFormSchema = z
 
 type FightFormValues = z.infer<typeof fightFormSchema>
 
+/** Valores enviados ao salvar: os campos do formulário + as fotos (null = sem foto). */
+export type FightSaveValues = FightFormValues & {
+  fighterAPhotoUrl: string | null
+  fighterBPhotoUrl: string | null
+}
+
 interface FightFormDialogProps {
   fight?: Fight
   defaultCardPosition: number
   onClose: () => void
-  onSave: (values: FightFormValues) => Promise<void>
+  onSave: (values: FightSaveValues) => Promise<void>
 }
 
 export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }: FightFormDialogProps) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FightFormValues>({
     resolver: zodResolver(fightFormSchema),
@@ -60,8 +69,13 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
     },
   })
 
+  const [photoA, setPhotoA] = useState<string | null>(fight?.fighterAPhotoUrl ?? null)
+  const [photoB, setPhotoB] = useState<string | null>(fight?.fighterBPhotoUrl ?? null)
+  const nameA = watch('fighterAName')
+  const nameB = watch('fighterBName')
+
   async function onSubmit(values: FightFormValues) {
-    await onSave(values)
+    await onSave({ ...values, fighterAPhotoUrl: photoA, fighterBPhotoUrl: photoB })
     onClose()
   }
 
@@ -97,6 +111,11 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
               <p className="mt-1 text-xs text-arena-red">{errors.fighterBName.message}</p>
             )}
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <FighterPhotoField label="Foto do Lutador A" fighterName={nameA} value={photoA} onChange={setPhotoA} />
+          <FighterPhotoField label="Foto do Lutador B" fighterName={nameB} value={photoB} onChange={setPhotoB} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">

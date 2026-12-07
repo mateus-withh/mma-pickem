@@ -34,7 +34,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Configurações</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Configurações</h1>
         <p className="text-sm text-arena-text-muted">
           {isAdmin
             ? 'Perfis, ajustes manuais de UFC Points e backup dos dados.'

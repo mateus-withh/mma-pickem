@@ -76,7 +76,7 @@ export function HistoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Histórico</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Histórico</h1>
         <p className="text-sm text-arena-text-muted">
           Eventos finalizados, odds usadas, apostas e resultados.
         </p>

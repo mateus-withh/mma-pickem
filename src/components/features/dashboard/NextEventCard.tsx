@@ -22,18 +22,18 @@ export function NextEventCard({ event, fights, bets, profiles }: NextEventCardPr
   return (
     <Link
       to={`/events/${event.id}`}
-      className="block overflow-hidden rounded-2xl border border-arena-border bg-arena-surface transition-colors hover:border-arena-red/40 hover:bg-arena-surface-hover md:flex"
+      className="block overflow-hidden rounded-2xl border border-arena-border bg-arena-surface transition-colors hover:border-arena-red/50 md:flex"
     >
       <EventBanner url={event.bannerUrl} variant="side" />
 
-      <div className="flex-1 p-5">
+      <div className="flex-1 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
             {EVENT_TYPE_LABELS[event.type]}
           </p>
-          <h3 className="mt-0.5 text-lg font-bold leading-tight">{event.name}</h3>
-          {countdown && <p className="mt-1 text-sm font-semibold text-arena-red">{countdown}</p>}
+          <h3 className="mt-0.5 text-2xl font-extrabold leading-tight">{event.name}</h3>
+          {countdown && <p className="mt-2 text-3xl font-extrabold text-arena-red">{countdown}</p>}
         </div>
         <Badge tone={EVENT_STATUS_TONES[event.status]}>{EVENT_STATUS_LABELS[event.status]}</Badge>
       </div>

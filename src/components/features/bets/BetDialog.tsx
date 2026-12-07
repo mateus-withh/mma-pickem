@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { calculateProfit, calculatePayout, formatAmericanOdd } from '@/utils/odds'
 import { formatUfcPoints } from '@/utils/currency'
+import { FighterAvatar } from '@/components/features/fights/FighterAvatar'
 import type { Fight } from '@/types/fight'
 import type { Profile } from '@/types/profile'
 import type { BetSelection } from '@/types/bet'
@@ -67,15 +68,17 @@ export function BetDialog({ fight, profile, availableBalance, onClose, onConfirm
             Escolha o lutador
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
               <input type="radio" value="FIGHTER_A" {...register('selection')} className="sr-only" />
+              <FighterAvatar name={fight.fighterAName} photoUrl={fight.fighterAPhotoUrl} size={88} />
               <span className="text-sm font-semibold">{fight.fighterAName}</span>
               <span className="font-mono text-sm text-arena-blue">
                 {formatAmericanOdd(fight.oddFighterA)}
               </span>
             </label>
-            <label className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
               <input type="radio" value="FIGHTER_B" {...register('selection')} className="sr-only" />
+              <FighterAvatar name={fight.fighterBName} photoUrl={fight.fighterBPhotoUrl} size={88} />
               <span className="text-sm font-semibold">{fight.fighterBName}</span>
               <span className="font-mono text-sm text-arena-blue">
                 {formatAmericanOdd(fight.oddFighterB)}

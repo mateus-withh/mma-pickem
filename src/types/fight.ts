@@ -3,6 +3,9 @@ export interface Fight {
   eventId: string
   fighterAName: string
   fighterBName: string
+  /** Foto do lutador (URL pública); ausente = mostra as iniciais. */
+  fighterAPhotoUrl?: string
+  fighterBPhotoUrl?: string
   weightClass: string
   rounds: 3 | 5
   /** Posição no card — números menores lutam mais cedo (1 = abertura). */

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { User } from 'lucide-react'
 import type { Profile } from '@/types/profile'
 import type { WalletSummary } from '@/types/wallet'
 import { formatUfcPoints } from '@/utils/currency'
@@ -21,11 +20,15 @@ export function ProfileCard({ profile, wallet, actions, statsHref, isMe = false 
   const profitTone = profit > 0 ? 'green' : profit < 0 ? 'red' : 'muted'
 
   return (
-    <div className="rounded-2xl border border-arena-border bg-arena-surface p-5">
+    <div
+      className={`rounded-2xl border bg-arena-surface p-5 ${isMe ? 'border-arena-red/40' : 'border-arena-border'}`}
+    >
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-arena-surface-hover text-arena-text-muted">
-            <User size={20} />
+          <div
+            className={`flex h-12 w-12 items-center justify-center rounded-full bg-arena-surface-hover text-lg font-extrabold ${isMe ? 'ring-2 ring-arena-red' : ''}`}
+          >
+            {profile.name.slice(0, 1).toUpperCase()}
           </div>
           <div>
             <p className="font-semibold leading-tight">{profile.name}</p>
@@ -43,7 +46,7 @@ export function ProfileCard({ profile, wallet, actions, statsHref, isMe = false 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-arena-bg/60 py-2">
           <p className="text-[11px] text-arena-text-faint">Saldo</p>
-          <p className="text-sm font-semibold">
+          <p className="text-base font-extrabold">
             {formatUfcPoints(wallet?.totalBalance ?? profile.initialBalance)}
           </p>
         </div>

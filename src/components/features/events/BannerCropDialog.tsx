@@ -17,9 +17,13 @@ interface BannerCropDialogProps {
   file: File
   onCancel: () => void
   onConfirm: (blob: Blob) => void
+  /** Título do modal (padrão: "Ajustar banner"). */
+  title?: string
+  /** Lado máximo da imagem exportada, em px (padrão: 1200, o do banner). */
+  maxOutput?: number
 }
 
-export function BannerCropDialog({ file, onCancel, onConfirm }: BannerCropDialogProps) {
+export function BannerCropDialog({ file, onCancel, onConfirm, title = 'Ajustar banner', maxOutput }: BannerCropDialogProps) {
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -88,6 +92,7 @@ export function BannerCropDialog({ file, onCancel, onConfirm }: BannerCropDialog
         offsetX: offset.x,
         offsetY: offset.y,
         viewportSize: VIEWPORT,
+        maxOutput,
       })
       onConfirm(blob)
     } catch (err) {
@@ -98,7 +103,7 @@ export function BannerCropDialog({ file, onCancel, onConfirm }: BannerCropDialog
   }
 
   return (
-    <Modal title="Ajustar banner" onClose={onCancel}>
+    <Modal title={title} onClose={onCancel}>
       <div className="space-y-4">
         <p className="text-xs text-arena-text-muted">
           Arraste para posicionar e use o zoom para aproximar ou afastar. O quadrado abaixo é exatamente o

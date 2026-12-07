@@ -10,7 +10,7 @@ export function Badge({ children, tone = 'muted' }: BadgeProps) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold',
         tone === 'green' && 'bg-arena-green/15 text-arena-green',
         tone === 'red' && 'bg-arena-red/15 text-arena-red',
         tone === 'gold' && 'bg-arena-gold/15 text-arena-gold',

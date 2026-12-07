@@ -63,7 +63,7 @@ export function EventsPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Eventos</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">Eventos</h1>
           <p className="text-sm text-arena-text-muted">
             {isAdmin
               ? 'Cadastre eventos, lutas e odds americanas.'

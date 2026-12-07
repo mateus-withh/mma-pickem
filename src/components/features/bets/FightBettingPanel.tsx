@@ -7,6 +7,7 @@ import type { WalletSummary } from '@/types/wallet'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { BetDialog } from './BetDialog'
+import { FighterAvatar } from '@/components/features/fights/FighterAvatar'
 import { formatUfcPoints } from '@/utils/currency'
 import { formatAmericanOdd } from '@/utils/odds'
 import { BET_STATUS_LABELS, BET_STATUS_TONES } from '@/utils/mmaConstants'
@@ -60,11 +61,13 @@ export function FightBettingPanel({
       {profiles.map((profile) => {
         const isMine = profile.id === myProfileId
         const bet = betsForFight.find((b) => b.profileId === profile.id)
-        const fighterName = bet?.selection === 'FIGHTER_A' ? fight.fighterAName : fight.fighterBName
+        const pickedA = bet?.selection === 'FIGHTER_A'
+        const fighterName = pickedA ? fight.fighterAName : fight.fighterBName
+        const fighterPhoto = pickedA ? fight.fighterAPhotoUrl : fight.fighterBPhotoUrl
         const settledLabel = bet ? settledAmountLabel(bet) : null
 
         return (
-          <div key={profile.id} className="rounded-lg border border-arena-border bg-arena-bg/50 p-3">
+          <div key={profile.id} className="rounded-xl border border-arena-border bg-arena-bg/50 p-3">
             <p className="mb-1.5 text-xs font-medium text-arena-text-faint">
               {profile.name}
               {isMine ? ' (você)' : ''}
@@ -72,7 +75,8 @@ export function FightBettingPanel({
 
             {bet ? (
               <div className="flex items-center justify-between gap-2 text-sm">
-                <div>
+                <FighterAvatar name={fighterName} photoUrl={fighterPhoto} size={40} />
+                <div className="mr-auto">
                   <p className="font-medium">
                     {fighterName}{' '}
                     <span className="font-mono text-arena-blue">{formatAmericanOdd(bet.oddSnapshot)}</span>

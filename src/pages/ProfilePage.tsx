@@ -81,7 +81,7 @@ export function ProfilePage() {
           <User size={26} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{profile.name}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{profile.name}</h1>
           <Badge tone={profile.active ? 'green' : 'muted'}>{profile.active ? 'Ativo' : 'Inativo'}</Badge>
         </div>
       </div>
