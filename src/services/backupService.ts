@@ -7,6 +7,8 @@ import type {
   BackupData,
   Fight,
   Fighter,
+  FighterNotableFight,
+  FighterRating,
   FightOutcome,
   FightResult,
   MmaEvent,
@@ -89,6 +91,31 @@ const fighterSchema = z.object({
   updatedAt: z.string(),
 })
 
+const ratingValue = z.number().int().min(1).max(5).optional()
+
+const fighterRatingSchema = z.object({
+  id: z.string(),
+  fightId: z.string(),
+  fighterId: z.string(),
+  profileId: z.string(),
+  grappling: ratingValue,
+  wrestling: ratingValue,
+  striking: ratingValue,
+  cardio: ratingValue,
+  chin: ratingValue,
+  aggression: ratingValue,
+  fightIq: ratingValue,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+
+const fighterNotableFightSchema = z.object({
+  id: z.string(),
+  fighterId: z.string(),
+  fightId: z.string(),
+  createdAt: z.string(),
+})
+
 const betSchema = z.object({
   id: z.string(),
   profileId: z.string(),
@@ -138,6 +165,8 @@ const backupDataSchema = z.object({
   // ausente em backups antigos: os lutadores são recriados a partir das lutas
   fighters: z.array(fighterSchema).optional(),
   fights: z.array(fightSchema),
+  fighterNotableFights: z.array(fighterNotableFightSchema).optional(),
+  fighterRatings: z.array(fighterRatingSchema).optional(),
   bets: z.array(betSchema),
   results: z.array(resultSchema),
   resultAudits: z.array(resultAuditSchema),
@@ -150,16 +179,33 @@ async function fetchTable<T>(table: string): Promise<T[]> {
 
 /** Exporta TODOS os dados que estão hoje no Supabase. */
 export async function exportBackup(): Promise<BackupData> {
-  const [profiles, transactions, settings, events, fighters, fights, bets, results, auditRows] = await Promise.all([
+  const [
+    profiles,
+    transactions,
+    settings,
+    events,
+    fighters,
+    fights,
+    fighterNotableFights,
+    fighterRatings,
+    bets,
+    results,
+    auditRows,
+  ] = await Promise.all([
     fetchTable<Profile>('profiles'),
     fetchTable<Transaction>('transactions'),
     fetchTable<AppSettings>('app_settings'),
     fetchTable<MmaEvent>('events'),
     fetchTable<Fighter>('fighters'),
     fetchTable<Fight>('fights'),
+    fetchTable<FighterNotableFight>('fighter_notable_fights'),
+    fetchTable<FighterRating>('fighter_ratings'),
     fetchTable<Bet>('bets'),
     fetchTable<FightResult>('results'),
-    supabase.from('result_audits').select('*').then((res) => unwrap(res) as Array<Record<string, unknown>>),
+    supabase
+      .from('result_audits')
+      .select('*')
+      .then((res) => unwrap(res) as Array<Record<string, unknown>>),
   ])
 
   // previousOutcome é null (e não "ausente") na primeira vez que o resultado é registrado.
@@ -177,6 +223,8 @@ export async function exportBackup(): Promise<BackupData> {
     events,
     fighters,
     fights,
+    fighterNotableFights,
+    fighterRatings,
     bets,
     results,
     resultAudits,
@@ -218,7 +266,9 @@ export async function readBackupFile(file: File): Promise<BackupData> {
   }
 
   if (parsed.data.formatVersion > BACKUP_FORMAT_VERSION) {
-    throw new Error('Este backup foi exportado por uma versão mais nova do app e não pode ser importado aqui.')
+    throw new Error(
+      'Este backup foi exportado por uma versão mais nova do app e não pode ser importado aqui.',
+    )
   }
 
   return parsed.data
@@ -242,6 +292,8 @@ export async function importBackup(data: BackupData, mode: ImportMode): Promise<
     events: data.events.map((row) => toRow(row)),
     fighters: (data.fighters ?? []).map((row) => toRow(row)),
     fights: data.fights.map((row) => toRow(row)),
+    fighter_notable_fights: (data.fighterNotableFights ?? []).map((row) => toRow(row)),
+    fighter_ratings: (data.fighterRatings ?? []).map((row) => toRow(row)),
     bets: data.bets.map((row) => toRow(row)),
     transactions: data.transactions.map((row) => toRow(row)),
     results: data.results.map((row) => toRow(row)),
