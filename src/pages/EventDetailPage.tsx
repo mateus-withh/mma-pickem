@@ -8,6 +8,7 @@ import { useResultStore } from '@/store/resultStore'
 import { useMyProfile } from '@/hooks/useMyProfile'
 import { EventFormDialog } from '@/components/features/events/EventFormDialog'
 import { EventBanner } from '@/components/features/events/EventBanner'
+import { MainEventHero } from '@/components/features/events/MainEventHero'
 import { FightCard } from '@/components/features/fights/FightCard'
 import { FightFormDialog } from '@/components/features/fights/FightFormDialog'
 import { FightBettingPanel } from '@/components/features/bets/FightBettingPanel'
@@ -78,6 +79,11 @@ export function EventDetailPage() {
 
   const event = events.find((e) => e.id === eventId)
   const fights = eventId ? (fightsByEvent[eventId] ?? []) : []
+  // Main Event marcado; se nenhum, a última luta do card (maior posição)
+  const mainFight =
+    fights.find((fight) => fight.isMainEvent) ??
+    [...fights].sort((a, b) => b.cardPosition - a.cardPosition)[0]
+  const mainResult = mainFight ? resultsByFight[mainFight.id] : undefined
 
   if (!event) {
     return (
@@ -139,6 +145,19 @@ export function EventDetailPage() {
         <ArrowLeft size={15} /> Voltar para eventos
       </Link>
 
+      {mainFight && (
+        <MainEventHero
+          event={event}
+          fight={mainFight}
+          winner={
+            mainResult?.outcome === 'FIGHTER_A' || mainResult?.outcome === 'FIGHTER_B'
+              ? mainResult.outcome
+              : null
+          }
+          scrollToId="card-completo"
+        />
+      )}
+
       <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface md:flex">
         <EventBanner url={event.bannerUrl} variant="side" />
 
@@ -179,7 +198,7 @@ export function EventDetailPage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div id="card-completo" className="flex scroll-mt-6 items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
           Lutas ({fights.length})
         </h2>
