@@ -77,6 +77,36 @@ function Portrait({
   )
 }
 
+/** Lado direito com o banner do evento (tamanho natural) e, embaixo, o main event com as odds. */
+function BannerSide({ event, mainFight }: { event: MmaEvent; mainFight?: Fight }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return null
+
+  return (
+    <div className="flex min-w-0 flex-col justify-center gap-3 pb-5 lg:basis-1/2 lg:pt-5">
+      <Link to={`/events/${event.id}`} className="block border border-arena-border bg-arena-surface">
+        <img
+          src={event.bannerUrl}
+          alt={`Banner de ${event.name}`}
+          onError={() => setFailed(true)}
+          referrerPolicy="no-referrer"
+          className="mx-auto h-auto max-h-[460px] w-full object-contain"
+        />
+      </Link>
+      {mainFight && (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-widest text-arena-text-muted">
+          <span>
+            Main event · <span className="text-arena-text">{titleName(mainFight.fighterAName)}</span>{' '}
+            <span className="text-arena-gold">{formatAmericanOdd(mainFight.oddFighterA)}</span> x{' '}
+            <span className="text-arena-text">{titleName(mainFight.fighterBName)}</span>{' '}
+            <span className="text-arena-gold">{formatAmericanOdd(mainFight.oddFighterB)}</span>
+          </span>
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** Destaque do próximo evento no Início: título gigante e o main event em cortes diagonais. */
 export function DashboardHero({ event, mainFight, fightCount }: DashboardHeroProps) {
   const countdown = event.status === 'IN_PROGRESS' ? 'Acontecendo agora' : formatCountdown(event.date)
@@ -117,23 +147,27 @@ export function DashboardHero({ event, mainFight, fightCount }: DashboardHeroPro
         </div>
       </div>
 
-      {mainFight && (
-        <div className="relative flex h-80 min-w-0 lg:h-auto lg:basis-1/2">
-          <Portrait
-            name={mainFight.fighterAName}
-            url={mainFight.fighterAPhotoUrl}
-            odd={mainFight.oddFighterA}
-            fighterId={mainFight.fighterAId}
-            side="left"
-          />
-          <Portrait
-            name={mainFight.fighterBName}
-            url={mainFight.fighterBPhotoUrl}
-            odd={mainFight.oddFighterB}
-            fighterId={mainFight.fighterBId}
-            side="right"
-          />
-        </div>
+      {event.bannerUrl ? (
+        <BannerSide event={event} mainFight={mainFight} />
+      ) : (
+        mainFight && (
+          <div className="relative flex h-80 min-w-0 lg:h-auto lg:basis-1/2">
+            <Portrait
+              name={mainFight.fighterAName}
+              url={mainFight.fighterAPhotoUrl}
+              odd={mainFight.oddFighterA}
+              fighterId={mainFight.fighterAId}
+              side="left"
+            />
+            <Portrait
+              name={mainFight.fighterBName}
+              url={mainFight.fighterBPhotoUrl}
+              odd={mainFight.oddFighterB}
+              fighterId={mainFight.fighterBId}
+              side="right"
+            />
+          </div>
+        )
       )}
     </section>
   )
