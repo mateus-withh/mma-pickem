@@ -65,7 +65,7 @@ export function ChangePasswordDialog({ onClose, onChanged }: ChangePasswordDialo
             type="password"
             autoComplete="new-password"
             {...register('password')}
-            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.password && <p className="mt-1 text-xs text-arena-red">{errors.password.message}</p>}
         </div>
@@ -79,7 +79,7 @@ export function ChangePasswordDialog({ onClose, onChanged }: ChangePasswordDialo
             type="password"
             autoComplete="new-password"
             {...register('confirmation')}
-            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.confirmation && (
             <p className="mt-1 text-xs text-arena-red">{errors.confirmation.message}</p>

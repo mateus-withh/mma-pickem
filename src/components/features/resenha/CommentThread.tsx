@@ -75,7 +75,7 @@ export function CommentThread({
               <li
                 key={comment.id}
                 className={clsx(
-                  'rounded-xl border px-3.5 py-2.5',
+                  'rounded-md border px-3.5 py-2.5',
                   mine ? 'border-arena-red/30 bg-arena-red/5' : 'border-arena-border bg-arena-bg/50',
                 )}
               >
@@ -118,7 +118,7 @@ export function CommentThread({
                           void run(() => setReaction(comment.id, myProfileId, emoji, !reactedByMe))
                         }
                         className={clsx(
-                          'rounded-full border px-2 py-0.5 text-xs transition-colors',
+                          'rounded-sm border px-2 py-0.5 text-xs transition-colors',
                           reactedByMe
                             ? 'border-arena-red/50 bg-arena-red/15'
                             : withEmoji.length > 0
@@ -155,13 +155,13 @@ export function CommentThread({
               maxLength={MAX_COMMENT_LENGTH}
               placeholder={placeholder}
               aria-label="Escrever comentário"
-              className="min-h-[2.75rem] flex-1 resize-y rounded-xl border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="min-h-[2.75rem] flex-1 resize-y rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
             <button
               type="button"
               onClick={() => void handleSend()}
               disabled={isSending || draft.trim() === ''}
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-arena-red px-4 text-sm font-semibold text-white transition-colors hover:bg-arena-red/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-1.5 rounded-md bg-arena-red px-4 text-sm font-semibold text-white transition-colors hover:bg-arena-red/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send size={14} /> Enviar
             </button>

@@ -93,7 +93,7 @@ export function FighterPhotoField({ fighterName, label, value, onChange }: Fight
             value={linkDraft}
             onChange={(event) => setLinkDraft(event.target.value)}
             placeholder="https://..."
-            className="min-w-0 flex-1 rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm"
+            className="min-w-0 flex-1 rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm"
           />
           <Button type="button" variant="primary" onClick={handleLinkSave}>
             Salvar
@@ -110,6 +110,7 @@ export function FighterPhotoField({ fighterName, label, value, onChange }: Fight
           file={file}
           title="Ajustar foto do lutador"
           maxOutput={PHOTO_MAX_OUTPUT}
+          fixedAspect={1}
           onCancel={() => setFile(null)}
           onConfirm={handleCropConfirm}
         />

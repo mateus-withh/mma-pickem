@@ -10,11 +10,11 @@ export function Badge({ children, tone = 'muted' }: BadgeProps) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold',
-        tone === 'green' && 'bg-arena-green/15 text-arena-green',
-        tone === 'red' && 'bg-arena-red/15 text-arena-red',
-        tone === 'gold' && 'bg-arena-gold/15 text-arena-gold',
-        tone === 'muted' && 'bg-arena-surface-hover text-arena-text-faint',
+        'inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider',
+        tone === 'green' && 'border-arena-green/40 text-arena-green',
+        tone === 'red' && 'border-arena-red/50 text-[#ff6a4d]',
+        tone === 'gold' && 'border-arena-gold/40 text-arena-gold',
+        tone === 'muted' && 'border-arena-border text-arena-text-muted',
       )}
     >
       {children}

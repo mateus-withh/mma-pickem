@@ -47,7 +47,7 @@ export function InitialBalanceDialog({ profile, onClose, onConfirm }: InitialBal
             type="number"
             step="0.01"
             {...register('initialBalance', { valueAsNumber: true })}
-            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.initialBalance && (
             <p className="mt-1 text-xs text-arena-red">{errors.initialBalance.message}</p>

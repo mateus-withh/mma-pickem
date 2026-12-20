@@ -15,7 +15,7 @@ export function ResenhaSection({ title = 'Resenha', defaultOpen = false, ...thre
   const count = thread.comments.filter((c) => (c.fightId ?? undefined) === thread.fightId).length
 
   return (
-    <div className="mt-2 rounded-2xl border border-arena-border bg-arena-surface">
+    <div className="mt-2 rounded-md border border-arena-border bg-arena-surface">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -26,7 +26,7 @@ export function ResenhaSection({ title = 'Resenha', defaultOpen = false, ...thre
           <MessageCircle size={15} className="text-arena-text-faint" />
           {title}
           {count > 0 && (
-            <span className="rounded-full bg-arena-surface-hover px-2 py-0.5 font-mono text-xs text-arena-text-muted">
+            <span className="rounded-sm bg-arena-surface-hover px-2 py-0.5 font-mono text-xs text-arena-text-muted">
               {count}
             </span>
           )}

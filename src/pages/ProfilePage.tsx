@@ -6,7 +6,8 @@ import { useBetStore } from '@/store/betStore'
 import { formatUfcPoints, formatPercent, formatPlainPercent } from '@/utils/currency'
 import { formatAmericanOdd } from '@/utils/odds'
 import { computeProfileStatistics } from '@/utils/statistics'
-import { Badge } from '@/components/ui/Badge'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 
 interface StatBoxProps {
@@ -17,11 +18,11 @@ interface StatBoxProps {
 
 function StatBox({ label, value, tone }: StatBoxProps) {
   return (
-    <div className="rounded-xl border border-arena-border bg-arena-surface p-4">
-      <p className="text-xs text-arena-text-faint">{label}</p>
+    <div className="border-t border-arena-border pt-3">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-arena-text-muted">{label}</p>
       <p
-        className={`mt-1 font-mono text-lg font-semibold ${
-          tone === 'green' ? 'text-arena-green' : tone === 'red' ? 'text-arena-red' : 'text-arena-text'
+        className={`mt-1 font-condensed text-4xl font-extrabold leading-none ${
+          tone === 'green' ? 'text-arena-green' : tone === 'red' ? 'text-[#ff6a4d]' : 'text-arena-text'
         }`}
       >
         {value}
@@ -52,7 +53,7 @@ export function ProfilePage() {
           to="/"
           className="inline-flex items-center gap-1.5 text-sm text-arena-text-muted hover:text-arena-text"
         >
-          <ArrowLeft size={15} /> Voltar ao Dashboard
+          <ArrowLeft size={15} /> Voltar ao Início
         </Link>
         <ComingSoon
           icon={User}
@@ -68,28 +69,20 @@ export function ProfilePage() {
   const stats = wallet ? computeProfileStatistics(profile.id, bets, wallet) : null
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-sm text-arena-text-muted hover:text-arena-text"
       >
-        <ArrowLeft size={15} /> Voltar ao Dashboard
+        <ArrowLeft size={15} /> Voltar ao Início
       </Link>
 
-      <div className="flex items-center gap-3">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-arena-surface-hover text-arena-text-muted">
-          <User size={26} />
-        </div>
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">{profile.name}</h1>
-          <Badge tone={profile.active ? 'green' : 'muted'}>{profile.active ? 'Ativo' : 'Inativo'}</Badge>
-        </div>
-      </div>
+      <PageHeader kicker={profile.active ? 'Perfil ativo' : 'Perfil inativo'} title={profile.name} />
 
       {wallet && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Carteira</h2>
-          <div className="grid grid-cols-3 gap-3">
+        <section className="space-y-4">
+          <SectionLabel>Carteira</SectionLabel>
+          <div className="grid grid-cols-3 gap-x-6 gap-y-5">
             <StatBox label="Saldo" value={formatUfcPoints(wallet.totalBalance)} />
             <StatBox label="Disponível" value={formatUfcPoints(wallet.availableBalance)} />
             <StatBox label="Pendente" value={formatUfcPoints(wallet.pendingPoints)} />
@@ -98,11 +91,9 @@ export function ProfilePage() {
       )}
 
       {stats && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-            Estatísticas
-          </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <section className="space-y-4">
+          <SectionLabel>Estatísticas</SectionLabel>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
             <StatBox label="Total de apostas" value={String(stats.totalBets)} />
             <StatBox label="Vitórias" value={String(stats.wins)} tone="green" />
             <StatBox label="Derrotas" value={String(stats.losses)} tone="red" />
@@ -123,9 +114,7 @@ export function ProfilePage() {
             <StatBox
               label="Maior lucro em uma aposta"
               value={
-                stats.biggestSingleBetProfit !== null
-                  ? formatUfcPoints(stats.biggestSingleBetProfit)
-                  : '—'
+                stats.biggestSingleBetProfit !== null ? formatUfcPoints(stats.biggestSingleBetProfit) : '—'
               }
             />
             <StatBox label="Maior sequência de vitórias" value={String(stats.longestWinStreak)} />

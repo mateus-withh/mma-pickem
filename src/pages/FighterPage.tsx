@@ -19,6 +19,7 @@ import { computeFighterSheet } from '@/utils/fighterOverall'
 import type { Fighter } from '@/types/fighter'
 import { FighterAvatar } from '@/components/features/fights/FighterAvatar'
 import { Badge } from '@/components/ui/Badge'
+import { SectionLabel } from '@/components/ui/SectionLabel'
 import { Button } from '@/components/ui/Button'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { computeBettorLines, computeFighterRecord, didFighterWin, fighterOdd } from '@/utils/fighterStats'
@@ -29,10 +30,10 @@ import { FIGHT_OUTCOME_LABELS } from '@/utils/mmaConstants'
 
 function StatBox({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-arena-border bg-arena-surface p-4">
-      <p className="text-xs text-arena-text-faint">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-arena-text-faint">{hint}</p>}
+    <div className="border-t border-arena-border pt-3">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-arena-text-muted">{label}</p>
+      <p className="mt-1 font-condensed text-5xl font-extrabold leading-none">{value}</p>
+      {hint && <p className="mt-1 text-sm text-arena-text-muted">{hint}</p>}
     </div>
   )
 }
@@ -156,26 +157,29 @@ export function FighterPage() {
     <div className="space-y-8">
       {back}
 
-      <section className="relative isolate overflow-hidden rounded-3xl border border-arena-border bg-arena-surface">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_100%_at_0%_0%,var(--color-arena-red)_0%,transparent_70%)] opacity-25" />
-        <div className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-end sm:p-8">
+      <section className="border-t-2 border-arena-text pt-4">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
           <FighterAvatar
             name={fighter.name}
             photoUrl={fighter.photoUrl}
             shape="portrait"
-            className="w-52 rounded-2xl border-2 border-arena-border text-6xl shadow-xl sm:w-64"
+            className="w-52 rounded-md border border-arena-border text-6xl sm:w-64"
           />
-          <div className="text-center sm:pb-2 sm:text-left">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-arena-text-faint">Lutador</p>
-            <h1 className="mt-1 text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl">
+          <div className="min-w-0 sm:pb-1">
+            <p className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
+              Lutador{fighter.weightClass ? ` · ${fighter.weightClass}` : ''}
+            </p>
+            <h1 className="mt-1.5 break-words font-condensed text-[clamp(52px,8vw,112px)] font-extrabold uppercase leading-[0.86] tracking-tight">
               {fighter.name}
             </h1>
-            <p className="mt-3 text-sm text-arena-text-muted">
-              Cartel no app:{' '}
-              <span className="font-mono text-2xl font-extrabold text-arena-text">{appRecordLabel}</span>
-              {record.noContests > 0 && <span> · {record.noContests} NC</span>}
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3 font-mono text-xs uppercase tracking-widest text-arena-text-muted">
+              Cartel no app
+              <span className="font-condensed text-5xl font-extrabold leading-none tracking-normal text-arena-text">
+                {appRecordLabel}
+              </span>
+              {record.noContests > 0 && <span>{record.noContests} NC</span>}
             </p>
-            <p className="mt-1 text-xs text-arena-text-faint">Contado pelos resultados registrados no app.</p>
+            <p className="mt-1 text-sm text-arena-text-muted">Contado pelos resultados registrados no app.</p>
           </div>
         </div>
       </section>
@@ -193,7 +197,7 @@ export function FighterPage() {
         />
       )}
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <section className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
         <StatBox
           label="Lutas no app"
           value={String(record.totalFights)}
@@ -208,19 +212,15 @@ export function FighterPage() {
         <StatBox label="Zebras" value={String(record.upsetWins)} hint="vitórias como azarão" />
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-          Ficha do lutador
-        </h2>
+      <section className="space-y-4">
+        <SectionLabel>Ficha do lutador</SectionLabel>
         <FighterSheetCard sheet={sheet} />
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-            Lutas notáveis
-          </h2>
-          <span className="text-xs text-arena-text-faint">
+          <SectionLabel>Lutas notáveis</SectionLabel>
+          <span className="font-mono text-xs text-arena-text-muted">
             {notableAppearances.length}/{MAX_NOTABLE_FIGHTS}
           </span>
         </div>
@@ -243,7 +243,7 @@ export function FighterPage() {
               return (
                 <div
                   key={appearance.fight.id}
-                  className={`rounded-2xl border bg-arena-surface p-4 ${
+                  className={`rounded-md border bg-arena-surface p-4 ${
                     won === true
                       ? 'border-arena-green/50'
                       : won === false
@@ -253,7 +253,7 @@ export function FighterPage() {
                 >
                   <div className="flex items-center justify-between">
                     <ResultBadge appearance={appearance} />
-                    <span className="font-mono text-sm font-semibold text-arena-blue">
+                    <span className="font-mono text-sm font-semibold text-arena-gold">
                       {formatAmericanOdd(fighterOdd(appearance))}
                     </span>
                   </div>
@@ -280,10 +280,8 @@ export function FighterPage() {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-          Como a galera aposta nele
-        </h2>
+      <section className="space-y-4">
+        <SectionLabel>Como a galera aposta nele</SectionLabel>
         {bettors.length === 0 ? (
           <p className="text-sm text-arena-text-muted">Nenhum perfil ativo.</p>
         ) : (
@@ -291,7 +289,7 @@ export function FighterPage() {
             {bettors.map((line) => (
               <div
                 key={line.profileId}
-                className="rounded-2xl border border-arena-border bg-arena-surface p-4"
+                className="rounded-md border border-arena-border bg-arena-surface p-4"
               >
                 <div className="flex items-center justify-between">
                   <p className="font-semibold">
@@ -308,7 +306,7 @@ export function FighterPage() {
                   <p className="mt-3 text-sm text-arena-text-faint">Nunca apostou nele.</p>
                 ) : (
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg bg-arena-bg/60 py-2">
+                    <div className="border-t border-arena-border pt-2">
                       <p className="text-[11px] text-arena-text-faint">Acertos</p>
                       <p className="text-sm font-bold">
                         {line.won}/{line.won + line.lost}
@@ -317,17 +315,17 @@ export function FighterPage() {
                         {line.hitRate === null ? 'sem resultado' : formatPlainPercent(line.hitRate)}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-arena-bg/60 py-2">
+                    <div className="border-t border-arena-border pt-2">
                       <p className="text-[11px] text-arena-text-faint">Resultado</p>
                       <p
                         className={`text-sm font-bold ${
-                          line.net > 0 ? 'text-arena-green' : line.net < 0 ? 'text-arena-red' : ''
+                          line.net > 0 ? 'text-arena-green' : line.net < 0 ? 'text-[#ff6a4d]' : ''
                         }`}
                       >
                         {formatUfcPoints(line.net, { showSign: true })}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-arena-bg/60 py-2">
+                    <div className="border-t border-arena-border pt-2">
                       <p className="text-[11px] text-arena-text-faint">Pendentes</p>
                       <p className="text-sm font-bold">{line.pending}</p>
                     </div>
@@ -342,15 +340,13 @@ export function FighterPage() {
         </p>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-          Histórico de lutas
-        </h2>
+      <section className="space-y-4">
+        <SectionLabel>Histórico de lutas</SectionLabel>
         {actionError && <p className="text-xs text-arena-red">{actionError}</p>}
         {appearances.length === 0 ? (
           <p className="text-sm text-arena-text-muted">Esse lutador ainda não aparece em nenhuma luta.</p>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface">
+          <div className="overflow-hidden rounded-md border border-arena-border bg-arena-surface">
             {appearances.map((appearance) => {
               const details = [
                 appearance.result?.method,
@@ -399,7 +395,7 @@ export function FighterPage() {
                       {details && ` · ${details}`}
                     </p>
                   </div>
-                  <span className="font-mono text-sm font-semibold text-arena-blue">
+                  <span className="font-mono text-sm font-semibold text-arena-gold">
                     {formatAmericanOdd(fighterOdd(appearance))}
                   </span>
                   <ResultBadge appearance={appearance} />
@@ -424,7 +420,7 @@ export function FighterPage() {
                     <button
                       type="button"
                       onClick={() => void toggleNotable(appearance)}
-                      className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-gold"
+                      className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-gold"
                       aria-label={
                         notableIds.has(appearance.fight.id)
                           ? 'Tirar dos destaques'

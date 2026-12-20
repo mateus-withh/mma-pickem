@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Calendar, MapPin, Pencil, Plus, Trash2, ClipboardCheck } from 'lucide-react'
+import { ArrowLeft, Pencil, Plus, Trash2, ClipboardCheck } from 'lucide-react'
 import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
 import { useProfileStore } from '@/store/profileStore'
@@ -164,32 +164,37 @@ export function EventDetailPage() {
         />
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface md:flex">
+      <div className="border-t border-arena-border pt-4 md:flex md:gap-6">
         <EventBanner url={event.bannerUrl} variant="side" />
 
-        <div className="flex-1 p-5">
+        <div className="flex-1 pt-4 md:pt-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
+              <p className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
                 {EVENT_TYPE_LABELS[event.type]}
               </p>
-              <h1 className="mt-0.5 text-xl font-bold tracking-tight">{event.name}</h1>
+              {mainFight ? (
+                <p className="mt-1 font-condensed text-4xl font-extrabold uppercase leading-none">
+                  {event.name}
+                </p>
+              ) : (
+                <h1 className="mt-1 font-condensed text-5xl font-extrabold uppercase leading-none">
+                  {event.name}
+                </h1>
+              )}
             </div>
             <Badge tone={EVENT_STATUS_TONES[event.status]}>{EVENT_STATUS_LABELS[event.status]}</Badge>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-arena-text-muted">
-            <div className="flex items-center gap-2">
-              <Calendar size={14} className="text-arena-text-faint" />
-              {formatEventDate(event.date, 'long')}
-            </div>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs uppercase tracking-wider text-arena-text-muted">
+            <span>{formatEventDate(event.date, 'long')}</span>
             {(event.arena || event.location) && (
-              <div className="flex items-center gap-2">
-                <MapPin size={14} className="text-arena-text-faint" />
-                {[event.arena, event.location].filter(Boolean).join(' · ')}
-              </div>
+              <span>{[event.arena, event.location].filter(Boolean).join(' · ')}</span>
             )}
-          </div>
+            <span>
+              {fights.length} {fights.length === 1 ? 'luta' : 'lutas'}
+            </span>
+          </p>
 
           {isAdmin && (
             <div className="mt-4 flex gap-2 border-t border-arena-border pt-4">
@@ -204,10 +209,13 @@ export function EventDetailPage() {
         </div>
       </div>
 
-      <div id="card-completo" className="flex scroll-mt-6 items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+      <div
+        id="card-completo"
+        className="flex scroll-mt-6 items-center justify-between border-t border-arena-border pt-3"
+      >
+        <span className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
           Lutas ({fights.length})
-        </h2>
+        </span>
         {isAdmin && (
           <Button variant="primary" onClick={() => setFightDialog({ mode: 'create' })}>
             <Plus size={16} /> Adicionar luta
@@ -294,7 +302,7 @@ export function EventDetailPage() {
 
       {event && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+          <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-arena-text-muted">
             Resenha do evento
           </h2>
           <ResenhaSection

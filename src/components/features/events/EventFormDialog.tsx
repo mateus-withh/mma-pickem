@@ -144,7 +144,7 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
               <img
                 src={shownBanner}
                 alt="Prévia do banner"
-                className="mb-2 aspect-square w-40 rounded-lg border border-arena-border object-cover"
+                className="mb-2 max-h-48 w-auto max-w-full rounded-md border border-arena-border object-contain"
               />
             )}
             <div className="flex flex-wrap gap-2">
@@ -182,7 +182,7 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
               id="event-name"
               {...register('name')}
               placeholder="Ex: Fight Night 250"
-              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
             {errors.name && <p className="mt-1 text-xs text-arena-red">{errors.name.message}</p>}
           </div>
@@ -196,7 +196,7 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
                 id="event-date"
                 type="date"
                 {...register('date')}
-                className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+                className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
               />
               {errors.date && <p className="mt-1 text-xs text-arena-red">{errors.date.message}</p>}
             </div>
@@ -208,7 +208,7 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
               <select
                 id="event-type"
                 {...register('type')}
-                className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+                className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
               >
                 {Object.entries(EVENT_TYPE_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -228,18 +228,21 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
                 id="event-arena"
                 {...register('arena')}
                 placeholder="Ex: Apex"
-                className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+                className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-arena-text-muted" htmlFor="event-location">
+              <label
+                className="mb-1 block text-xs font-medium text-arena-text-muted"
+                htmlFor="event-location"
+              >
                 Local
               </label>
               <input
                 id="event-location"
                 {...register('location')}
                 placeholder="Ex: Las Vegas, EUA"
-                className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+                className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
               />
             </div>
           </div>
@@ -251,7 +254,7 @@ export function EventFormDialog({ event, onClose, onSave }: EventFormDialogProps
             <select
               id="event-status"
               {...register('status')}
-              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             >
               {Object.entries(EVENT_STATUS_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>

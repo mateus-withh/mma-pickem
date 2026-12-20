@@ -12,11 +12,11 @@ interface EventBannerProps {
 }
 
 const VARIANT_CLASSES = {
-  top: '-mx-5 -mt-5 mb-4 block aspect-square w-[calc(100%+2.5rem)] max-w-none object-cover',
-  side: 'block aspect-square w-full object-cover md:w-64 md:shrink-0 md:self-start',
+  top: '-mx-5 -mt-5 mb-4 block h-auto max-h-[30rem] w-[calc(100%+2.5rem)] max-w-none object-cover',
+  side: 'block h-auto max-h-[28rem] w-full object-cover md:w-64 md:shrink-0 md:self-start',
 }
 
-/** Banner quadrado (1:1). Some sozinho se não houver imagem ou se ela falhar ao carregar. */
+/** Banner na proporção em que foi cadastrado (quadrado, 4:5, 16:9...). Some sozinho se não houver imagem ou se ela falhar ao carregar. */
 export function EventBanner({ url, variant = 'top' }: EventBannerProps) {
   const [failed, setFailed] = useState(false)
 

@@ -38,7 +38,7 @@ export function ImportConfirmDialog({ backup, onClose }: ImportConfirmDialogProp
   return (
     <Modal title="Importar backup" onClose={onClose}>
       <div className="space-y-4">
-        <div className="rounded-lg border border-arena-border bg-arena-bg/60 p-3 text-sm">
+        <div className="rounded-md border border-arena-border bg-arena-bg/60 p-3 text-sm">
           <p className="text-arena-text-faint">Exportado em {exportedAtLabel}</p>
           <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-arena-text-muted">
             <span>{backup.profiles.length} perfis</span>
@@ -51,7 +51,7 @@ export function ImportConfirmDialog({ backup, onClose }: ImportConfirmDialogProp
         </div>
 
         <div className="space-y-2">
-          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-arena-border p-3 has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-arena-border p-3 has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
             <input
               type="radio"
               name="import-mode"
@@ -68,7 +68,7 @@ export function ImportConfirmDialog({ backup, onClose }: ImportConfirmDialogProp
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-arena-border p-3 has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-arena-border p-3 has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
             <input
               type="radio"
               name="import-mode"
@@ -87,7 +87,7 @@ export function ImportConfirmDialog({ backup, onClose }: ImportConfirmDialogProp
         </div>
 
         {mode === 'replace' && (
-          <label className="flex items-start gap-2 rounded-lg border border-arena-red/30 bg-arena-red/10 p-3 text-xs text-arena-red">
+          <label className="flex items-start gap-2 rounded-md border border-arena-red/30 bg-arena-red/10 p-3 text-xs text-arena-red">
             <input
               type="checkbox"
               checked={confirmReplace}
