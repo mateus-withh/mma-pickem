@@ -119,7 +119,7 @@ export function DashboardHero({ event, mainFight, fightCount }: DashboardHeroPro
           {fightCount === 1 ? 'luta' : 'lutas'}
         </p>
 
-        <h1 className="break-words font-condensed text-[clamp(64px,10vw,150px)] font-extrabold uppercase leading-[0.82] tracking-tight">
+        <h1 className="break-words font-condensed text-[clamp(40px,5.5vw,88px)] font-extrabold uppercase leading-[0.82] tracking-tight">
           {event.name}
         </h1>
 
