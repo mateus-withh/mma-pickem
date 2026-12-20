@@ -87,6 +87,8 @@ export function EventDetailPage() {
     fights.find((fight) => fight.isMainEvent) ??
     [...fights].sort((a, b) => b.cardPosition - a.cardPosition)[0]
   const mainResult = mainFight ? resultsByFight[mainFight.id] : undefined
+  // Com banner oficial cadastrado, ele é o destaque; as fotos dos lutadores só entram sem banner
+  const showHero = Boolean(mainFight) && !event?.bannerUrl
 
   if (!event) {
     return (
@@ -151,7 +153,7 @@ export function EventDetailPage() {
         <ArrowLeft size={15} /> Voltar para eventos
       </Link>
 
-      {mainFight && (
+      {mainFight && showHero && (
         <MainEventHero
           event={event}
           fight={mainFight}
@@ -173,7 +175,7 @@ export function EventDetailPage() {
               <p className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
                 {EVENT_TYPE_LABELS[event.type]}
               </p>
-              {mainFight ? (
+              {showHero ? (
                 <p className="mt-1 font-condensed text-4xl font-extrabold uppercase leading-none">
                   {event.name}
                 </p>

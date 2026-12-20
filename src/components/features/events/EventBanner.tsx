@@ -13,7 +13,7 @@ interface EventBannerProps {
 
 const VARIANT_CLASSES = {
   top: '-mx-5 -mt-5 mb-4 block h-auto max-h-[30rem] w-[calc(100%+2.5rem)] max-w-none object-cover',
-  side: 'block h-auto max-h-[28rem] w-full object-cover md:w-64 md:shrink-0 md:self-start',
+  side: 'block h-auto max-h-[28rem] w-full object-cover md:w-80 md:shrink-0 md:self-start',
 }
 
 /** Banner na proporção em que foi cadastrado (quadrado, 4:5, 16:9...). Some sozinho se não houver imagem ou se ela falhar ao carregar. */
