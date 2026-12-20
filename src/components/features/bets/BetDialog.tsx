@@ -68,19 +68,19 @@ export function BetDialog({ fight, profile, availableBalance, onClose, onConfirm
             Escolha o lutador
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
               <input type="radio" value="FIGHTER_A" {...register('selection')} className="sr-only" />
               <FighterAvatar name={fight.fighterAName} photoUrl={fight.fighterAPhotoUrl} size={88} />
               <span className="text-sm font-semibold">{fight.fighterAName}</span>
-              <span className="font-mono text-sm text-arena-gold">
+              <span className="font-mono text-sm text-arena-blue">
                 {formatAmericanOdd(fight.oddFighterA)}
               </span>
             </label>
-            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-arena-border bg-arena-bg p-3 text-center has-[:checked]:border-arena-red has-[:checked]:bg-arena-red/10">
               <input type="radio" value="FIGHTER_B" {...register('selection')} className="sr-only" />
               <FighterAvatar name={fight.fighterBName} photoUrl={fight.fighterBPhotoUrl} size={88} />
               <span className="text-sm font-semibold">{fight.fighterBName}</span>
-              <span className="font-mono text-sm text-arena-gold">
+              <span className="font-mono text-sm text-arena-blue">
                 {formatAmericanOdd(fight.oddFighterB)}
               </span>
             </label>
@@ -96,7 +96,7 @@ export function BetDialog({ fight, profile, availableBalance, onClose, onConfirm
             type="number"
             step="0.01"
             {...register('stake', { valueAsNumber: true })}
-            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.stake && <p className="mt-1 text-xs text-arena-red">{errors.stake.message}</p>}
           <p className="mt-1 text-xs text-arena-text-faint">
@@ -104,7 +104,7 @@ export function BetDialog({ fight, profile, availableBalance, onClose, onConfirm
           </p>
         </div>
 
-        <div className="rounded-md border border-arena-border bg-arena-bg/60 p-3 text-sm">
+        <div className="rounded-lg border border-arena-border bg-arena-bg/60 p-3 text-sm">
           <div className="flex justify-between">
             <span className="text-arena-text-faint">Aposta</span>
             <span className="font-mono">{formatUfcPoints(isStakeValid ? stake : 0)}</span>

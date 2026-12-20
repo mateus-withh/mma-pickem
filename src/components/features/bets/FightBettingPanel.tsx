@@ -53,8 +53,8 @@ export function FightBettingPanel({
     <div className="mt-3 grid gap-2 sm:grid-cols-2">
       {!myProfileId && (
         <p className="text-xs text-arena-text-faint sm:col-span-2">
-          Seu login ainda não está vinculado a um perfil, então você só consegue acompanhar as apostas. Peça
-          ao administrador para vincular.
+          Seu login ainda não está vinculado a um perfil, então você só consegue acompanhar as apostas.
+          Peça ao administrador para vincular.
         </p>
       )}
 
@@ -67,8 +67,8 @@ export function FightBettingPanel({
         const settledLabel = bet ? settledAmountLabel(bet) : null
 
         return (
-          <div key={profile.id} className="rounded-md border border-arena-border p-3">
-            <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-arena-text-muted">
+          <div key={profile.id} className="rounded-xl border border-arena-border bg-arena-bg/50 p-3">
+            <p className="mb-1.5 text-xs font-medium text-arena-text-faint">
               {profile.name}
               {isMine ? ' (você)' : ''}
             </p>
@@ -79,13 +79,11 @@ export function FightBettingPanel({
                 <div className="mr-auto">
                   <p className="font-medium">
                     {fighterName}{' '}
-                    <span className="font-mono text-arena-gold">{formatAmericanOdd(bet.oddSnapshot)}</span>
+                    <span className="font-mono text-arena-blue">{formatAmericanOdd(bet.oddSnapshot)}</span>
                   </p>
                   <p className="text-xs text-arena-text-faint">
                     {formatUfcPoints(bet.stake)}
-                    {settledLabel
-                      ? ` · ${settledLabel}`
-                      : ` · retorno pot. ${formatUfcPoints(bet.potentialPayout)}`}
+                    {settledLabel ? ` · ${settledLabel}` : ` · retorno pot. ${formatUfcPoints(bet.potentialPayout)}`}
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">

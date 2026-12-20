@@ -7,18 +7,18 @@ export function FighterSheetCard({ sheet }: { sheet: FighterSheet }) {
   const overallTier = sheet.overall === null ? null : scoreTier(sheet.overall)
 
   return (
-    <div className="rounded-md border border-arena-border p-5">
+    <div className="rounded-2xl border border-arena-border bg-arena-surface p-5">
       <div className="flex items-center gap-5">
         <div className="shrink-0 text-center">
           <p
             className={clsx(
-              'font-condensed text-8xl font-extrabold leading-[0.85]',
+              'font-mono text-6xl font-black leading-none',
               overallTier ? TIER_TEXT[overallTier] : 'text-arena-text-faint',
             )}
           >
             {sheet.overall ?? '--'}
           </p>
-          <p className="mt-1 font-mono text-xs uppercase tracking-[0.2em] text-arena-text-muted">Overall</p>
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-arena-text-faint">Overall</p>
         </div>
         <p className="text-sm text-arena-text-muted">
           {sheet.ratingCount === 0
@@ -35,7 +35,7 @@ export function FighterSheetCard({ sheet }: { sheet: FighterSheet }) {
             <div key={key}>
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-arena-text-muted">
-                  <span className="mr-2 font-mono text-[11px] text-arena-text-muted">{short}</span>
+                  <span className="mr-2 font-mono text-[11px] text-arena-text-faint">{short}</span>
                   {label}
                 </span>
                 <span
@@ -44,9 +44,9 @@ export function FighterSheetCard({ sheet }: { sheet: FighterSheet }) {
                   {score ?? '--'}
                 </span>
               </div>
-              <div className="mt-1 h-1.5 bg-arena-border">
+              <div className="mt-1 h-1.5 rounded-full bg-arena-bg">
                 <div
-                  className={clsx('h-full', tier ? TIER_BAR[tier] : 'bg-transparent')}
+                  className={clsx('h-full rounded-full', tier ? TIER_BAR[tier] : 'bg-transparent')}
                   style={{ width: `${score ?? 0}%` }}
                 />
               </div>

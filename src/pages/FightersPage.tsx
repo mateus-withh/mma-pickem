@@ -5,7 +5,6 @@ import clsx from 'clsx'
 import { listFighterDirectory, type FighterDirectoryEntry } from '@/services/fighterService'
 import { useSyncStore } from '@/store/syncStore'
 import { FighterAvatar } from '@/components/features/fights/FighterAvatar'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { TIER_TEXT, scoreTier } from '@/utils/fighterOverall'
 import { WEIGHT_CLASSES } from '@/utils/mmaConstants'
@@ -80,12 +79,13 @@ export function FightersPage() {
   }, [entries, query, weightClass, sort])
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker={entries ? `${entries.length} ${entries.length === 1 ? 'lutador' : 'lutadores'}` : undefined}
-        title="Lutadores"
-        description="Lutadores dos cards do app e do ranking do UFC, com categoria, cartel e Overall."
-      />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Lutadores</h1>
+        <p className="text-sm text-arena-text-muted">
+          Todos os lutadores que já passaram pelos cards do app.
+        </p>
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -98,14 +98,14 @@ export function FightersPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar lutador pelo nome..."
             aria-label="Buscar lutador"
-            className="w-full rounded-md border border-arena-border bg-arena-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-xl border border-arena-border bg-arena-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:border-arena-red"
           />
         </div>
         <select
           value={sort}
           onChange={(event) => setSort(event.target.value as SortKey)}
           aria-label="Ordenar por"
-          className="rounded-md border border-arena-border bg-arena-surface px-3 py-2.5 text-sm outline-none focus:border-arena-red"
+          className="rounded-xl border border-arena-border bg-arena-surface px-3 py-2.5 text-sm outline-none focus:border-arena-red"
         >
           {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
             <option key={key} value={key}>
@@ -126,10 +126,10 @@ export function FightersPage() {
                 onClick={() => setWeightClass(name)}
                 aria-pressed={active}
                 className={clsx(
-                  'rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors',
+                  'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
                   active
-                    ? 'border-arena-red bg-arena-red text-white'
-                    : 'border-arena-border text-arena-text-muted hover:text-arena-text',
+                    ? 'border-arena-red bg-arena-red/10 text-arena-red'
+                    : 'border-arena-border text-arena-text-muted hover:bg-arena-surface-hover hover:text-arena-text',
                 )}
               >
                 {name === null ? 'Todas' : shortClass(name)}
@@ -154,15 +154,15 @@ export function FightersPage() {
         <p className="text-sm text-arena-text-muted">Nenhum lutador encontrado com esses filtros.</p>
       ) : (
         <>
-          <p className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
-            {visible.length} {visible.length === 1 ? 'resultado' : 'resultados'}
+          <p className="text-xs text-arena-text-faint">
+            {visible.length} {visible.length === 1 ? 'lutador' : 'lutadores'}
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {visible.map((entry) => (
               <Link
                 key={entry.fighter.id}
                 to={`/lutadores/${entry.fighter.id}`}
-                className="group overflow-hidden rounded-md border border-arena-border bg-arena-surface transition-colors hover:border-arena-text-muted"
+                className="group overflow-hidden rounded-2xl border border-arena-border bg-arena-surface transition-colors hover:border-arena-red/50"
               >
                 <div className="relative">
                   <FighterAvatar
@@ -174,7 +174,7 @@ export function FightersPage() {
                   {entry.overall !== null && (
                     <span
                       className={clsx(
-                        'absolute right-0 top-0 bg-arena-bg px-2 py-1 font-condensed text-3xl font-extrabold leading-none',
+                        'absolute right-2 top-2 rounded-lg bg-black/70 px-2 py-1 font-mono text-lg font-black leading-none',
                         TIER_TEXT[scoreTier(entry.overall)],
                       )}
                       title="Overall"
@@ -184,15 +184,13 @@ export function FightersPage() {
                   )}
                 </div>
                 <div className="p-3">
-                  <p className="truncate font-condensed text-2xl font-extrabold uppercase leading-none">
-                    {entry.fighter.name}
-                  </p>
-                  <p className="mt-1 truncate font-mono text-xs uppercase tracking-wider text-arena-text-muted">
+                  <p className="truncate font-bold leading-tight">{entry.fighter.name}</p>
+                  <p className="mt-0.5 truncate text-xs text-arena-text-faint">
                     {entry.weightClasses[0] ? shortClass(entry.weightClasses[0]) : 'Sem categoria'}
                   </p>
-                  <p className="mt-2 font-mono text-xs text-arena-text">
+                  <p className="mt-1.5 font-mono text-xs text-arena-text-muted">
                     {entry.wins}-{entry.losses}-{entry.draws}
-                    <span className="ml-1.5 text-arena-text-muted">
+                    <span className="ml-1.5 font-sans text-arena-text-faint">
                       · {entry.fights} {entry.fights === 1 ? 'luta' : 'lutas'}
                     </span>
                   </p>

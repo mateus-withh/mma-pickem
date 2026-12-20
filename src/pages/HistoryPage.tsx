@@ -5,8 +5,6 @@ import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
 import { useProfileStore } from '@/store/profileStore'
 import { HistoryEventCard } from '@/components/features/history/HistoryEventCard'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { SectionLabel } from '@/components/ui/SectionLabel'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { monthKey, monthLongLabel, monthShortLabel, parseEventDate } from '@/utils/eventDate'
 import type { MmaEvent } from '@/types/event'
@@ -23,9 +21,9 @@ function MonthChip({ label, active, onClick }: MonthChipProps) {
       type="button"
       onClick={onClick}
       className={clsx(
-        'shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors',
+        'shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
         active
-          ? 'border-arena-red bg-arena-red text-white'
+          ? 'border-arena-red/40 bg-arena-red/10 text-arena-red'
           : 'border-arena-border text-arena-text-muted hover:bg-arena-surface-hover hover:text-arena-text',
       )}
     >
@@ -76,12 +74,13 @@ export function HistoryPage() {
   const visibleMonthKeys = activeFilter === 'ALL' ? monthKeys : [activeFilter]
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker={`${finishedEvents.length} ${finishedEvents.length === 1 ? 'evento finalizado' : 'eventos finalizados'}`}
-        title="Histórico"
-        description="Eventos finalizados, odds usadas, apostas e resultados."
-      />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Histórico</h1>
+        <p className="text-sm text-arena-text-muted">
+          Eventos finalizados, odds usadas, apostas e resultados.
+        </p>
+      </div>
 
       {finishedEvents.length === 0 ? (
         <ComingSoon
@@ -111,7 +110,9 @@ export function HistoryPage() {
           <div className="space-y-8">
             {visibleMonthKeys.map((key) => (
               <section key={key} className="space-y-3">
-                <SectionLabel>{monthLongLabel(key)}</SectionLabel>
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+                  {monthLongLabel(key)}
+                </h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {(eventsByMonth.get(key) ?? []).map((event) => (
                     <HistoryEventCard

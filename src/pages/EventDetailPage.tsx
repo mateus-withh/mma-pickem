@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil, Plus, Trash2, ClipboardCheck } from 'lucide-react'
+import { ArrowLeft, Calendar, MapPin, Pencil, Plus, Trash2, ClipboardCheck } from 'lucide-react'
 import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
 import { useProfileStore } from '@/store/profileStore'
@@ -87,8 +87,6 @@ export function EventDetailPage() {
     fights.find((fight) => fight.isMainEvent) ??
     [...fights].sort((a, b) => b.cardPosition - a.cardPosition)[0]
   const mainResult = mainFight ? resultsByFight[mainFight.id] : undefined
-  // Com banner oficial cadastrado, ele é o destaque; as fotos dos lutadores só entram sem banner
-  const showHero = Boolean(mainFight) && !event?.bannerUrl
 
   if (!event) {
     return (
@@ -153,7 +151,7 @@ export function EventDetailPage() {
         <ArrowLeft size={15} /> Voltar para eventos
       </Link>
 
-      {mainFight && showHero && (
+      {mainFight && (
         <MainEventHero
           event={event}
           fight={mainFight}
@@ -166,37 +164,32 @@ export function EventDetailPage() {
         />
       )}
 
-      <div className="border-t border-arena-border pt-4 md:flex md:gap-6">
+      <div className="overflow-hidden rounded-2xl border border-arena-border bg-arena-surface md:flex">
         <EventBanner url={event.bannerUrl} variant="side" />
 
-        <div className="flex-1 pt-4 md:pt-0">
+        <div className="flex-1 p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
+              <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
                 {EVENT_TYPE_LABELS[event.type]}
               </p>
-              {showHero ? (
-                <p className="mt-1 font-condensed text-4xl font-extrabold uppercase leading-none">
-                  {event.name}
-                </p>
-              ) : (
-                <h1 className="mt-1 font-condensed text-5xl font-extrabold uppercase leading-none">
-                  {event.name}
-                </h1>
-              )}
+              <h1 className="mt-0.5 text-xl font-bold tracking-tight">{event.name}</h1>
             </div>
             <Badge tone={EVENT_STATUS_TONES[event.status]}>{EVENT_STATUS_LABELS[event.status]}</Badge>
           </div>
 
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs uppercase tracking-wider text-arena-text-muted">
-            <span>{formatEventDate(event.date, 'long')}</span>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-arena-text-muted">
+            <div className="flex items-center gap-2">
+              <Calendar size={14} className="text-arena-text-faint" />
+              {formatEventDate(event.date, 'long')}
+            </div>
             {(event.arena || event.location) && (
-              <span>{[event.arena, event.location].filter(Boolean).join(' · ')}</span>
+              <div className="flex items-center gap-2">
+                <MapPin size={14} className="text-arena-text-faint" />
+                {[event.arena, event.location].filter(Boolean).join(' · ')}
+              </div>
             )}
-            <span>
-              {fights.length} {fights.length === 1 ? 'luta' : 'lutas'}
-            </span>
-          </p>
+          </div>
 
           {isAdmin && (
             <div className="mt-4 flex gap-2 border-t border-arena-border pt-4">
@@ -211,13 +204,10 @@ export function EventDetailPage() {
         </div>
       </div>
 
-      <div
-        id="card-completo"
-        className="flex scroll-mt-6 items-center justify-between border-t border-arena-border pt-3"
-      >
-        <span className="font-mono text-xs uppercase tracking-widest text-arena-text-muted">
+      <div id="card-completo" className="flex scroll-mt-6 items-center justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
           Lutas ({fights.length})
-        </span>
+        </h2>
         {isAdmin && (
           <Button variant="primary" onClick={() => setFightDialog({ mode: 'create' })}>
             <Plus size={16} /> Adicionar luta
@@ -304,7 +294,7 @@ export function EventDetailPage() {
 
       {event && (
         <section className="space-y-3">
-          <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-arena-text-muted">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
             Resenha do evento
           </h2>
           <ResenhaSection

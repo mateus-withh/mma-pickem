@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useProfileStore } from '@/store/profileStore'
 import { useBetStore } from '@/store/betStore'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { RankingTable } from '@/components/features/statistics/RankingTable'
 import { buildRanking, sortRanking, RANKING_SORT_LABELS } from '@/utils/ranking'
 import type { RankingSortKey } from '@/utils/ranking'
@@ -23,28 +22,26 @@ export function RankingPage() {
   const entries = sortRanking(buildRanking(profiles, wallets, bets), sortKey)
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker="Temporada 2026"
-        title="Ranking"
-        description="Classificação entre os jogadores por saldo, lucro, ROI e vitórias."
-      />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Ranking</h1>
+        <p className="text-sm text-arena-text-muted">
+          Classificação entre os jogadores por saldo, lucro, ROI e vitórias.
+        </p>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-xs uppercase tracking-widest text-arena-text-muted">
-          Ordenar por
-        </span>
+      <div className="flex flex-wrap gap-2">
         {SORT_KEYS.map((key) => (
           <button
             key={key}
             onClick={() => setSortKey(key)}
-            className={`rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
               sortKey === key
-                ? 'border-arena-red bg-arena-red text-white'
-                : 'border-arena-border text-arena-text-muted hover:text-arena-text'
+                ? 'bg-arena-red text-white'
+                : 'bg-arena-surface-hover text-arena-text-muted hover:text-arena-text'
             }`}
           >
-            {RANKING_SORT_LABELS[key]}
+            Ordenar por {RANKING_SORT_LABELS[key]}
           </button>
         ))}
       </div>

@@ -10,8 +10,6 @@ import { BackupSection } from '@/components/features/settings/BackupSection'
 import { AccountSection } from '@/components/features/settings/AccountSection'
 import { TransactionHistoryList } from '@/components/features/wallet/TransactionHistoryList'
 import { Button } from '@/components/ui/Button'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { SectionLabel } from '@/components/ui/SectionLabel'
 import type { Profile } from '@/types/profile'
 
 type DialogState =
@@ -34,24 +32,23 @@ export function SettingsPage() {
   const [expandedProfileId, setExpandedProfileId] = useState<string | null>(null)
 
   return (
-    <div className="space-y-10">
-      <PageHeader
-        kicker={isAdmin ? 'Administrador' : 'Minha área'}
-        title="Ajustes"
-        description={
-          isAdmin
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight">Configurações</h1>
+        <p className="text-sm text-arena-text-muted">
+          {isAdmin
             ? 'Perfis, ajustes manuais de UFC Points e backup dos dados.'
-            : 'Sua conta, seu perfil e o backup dos dados.'
-        }
-      />
+            : 'Sua conta, seu perfil e o backup dos dados.'}
+        </p>
+      </div>
 
       <section className="space-y-4">
-        <SectionLabel>Minha conta</SectionLabel>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Minha conta</h2>
         <AccountSection />
       </section>
 
       <section className="space-y-4">
-        <SectionLabel>Perfis</SectionLabel>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Perfis</h2>
 
         {isLoading && profiles.length === 0 ? (
           <p className="text-sm text-arena-text-muted">Carregando perfis...</p>
@@ -71,7 +68,7 @@ export function SettingsPage() {
                       canEdit ? (
                         <button
                           onClick={() => setDialog({ type: 'edit', profile })}
-                          className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
+                          className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
                           aria-label="Editar perfil"
                         >
                           <Pencil size={16} />
@@ -105,7 +102,7 @@ export function SettingsPage() {
                   </div>
 
                   {expandedProfileId === profile.id && (
-                    <div className="rounded-md border border-arena-border bg-arena-surface/60 p-4">
+                    <div className="rounded-xl border border-arena-border bg-arena-surface/60 p-4">
                       <TransactionHistoryList
                         transactions={transactions.filter((t) => t.profileId === profile.id)}
                       />
@@ -119,7 +116,7 @@ export function SettingsPage() {
       </section>
 
       <section className="space-y-4">
-        <SectionLabel>Backup</SectionLabel>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Backup</h2>
         <BackupSection canImport={isAdmin} />
       </section>
 

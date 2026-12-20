@@ -25,22 +25,24 @@ export function FightResultSummary({ fight, result, onEdit, onDelete }: FightRes
     .join(' · ')
 
   return (
-    <div className="mt-2 rounded-md border border-arena-border p-3">
+    <div className="mt-2 rounded-lg border border-arena-border bg-arena-bg/50 p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
             <Badge tone="green">Finalizada</Badge>
-            <p className="font-condensed text-2xl font-extrabold uppercase leading-none">{winnerLabel}</p>
+            <p className="text-sm font-semibold">{winnerLabel}</p>
           </div>
           <p className="mt-1 text-xs text-arena-text-faint">{details || 'Sem detalhes adicionais.'}</p>
-          {result.notes && <p className="mt-1 text-xs italic text-arena-text-faint">"{result.notes}"</p>}
+          {result.notes && (
+            <p className="mt-1 text-xs italic text-arena-text-faint">"{result.notes}"</p>
+          )}
         </div>
         {(onEdit || onDelete) && (
           <div className="flex gap-1">
             {onEdit && (
               <button
                 onClick={onEdit}
-                className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
+                className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
                 aria-label="Corrigir resultado"
               >
                 <Pencil size={14} />
@@ -49,7 +51,7 @@ export function FightResultSummary({ fight, result, onEdit, onDelete }: FightRes
             {onDelete && (
               <button
                 onClick={onDelete}
-                className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
+                className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
                 aria-label="Remover resultado"
               >
                 <Trash2 size={14} />

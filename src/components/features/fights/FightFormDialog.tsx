@@ -124,7 +124,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
               list="fighters-datalist"
               autoComplete="off"
               placeholder="Ex: Ilia Topuria"
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
             {errors.fighterAName && (
               <p className="mt-1 text-xs text-arena-red">{errors.fighterAName.message}</p>
@@ -140,7 +140,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
               list="fighters-datalist"
               autoComplete="off"
               placeholder="Ex: Justin Gaethje"
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             />
             {errors.fighterBName && (
               <p className="mt-1 text-xs text-arena-red">{errors.fighterBName.message}</p>
@@ -190,7 +190,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
               step="1"
               {...register('oddFighterA', { valueAsNumber: true })}
               placeholder="-150"
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm font-mono outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm font-mono outline-none focus:border-arena-red"
             />
             {errors.oddFighterA && (
               <p className="mt-1 text-xs text-arena-red">{errors.oddFighterA.message}</p>
@@ -206,7 +206,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
               step="1"
               {...register('oddFighterB', { valueAsNumber: true })}
               placeholder="+130"
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm font-mono outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm font-mono outline-none focus:border-arena-red"
             />
             {errors.oddFighterB && (
               <p className="mt-1 text-xs text-arena-red">{errors.oddFighterB.message}</p>
@@ -225,7 +225,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
             <select
               id="weight-class"
               {...register('weightClass')}
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             >
               {WEIGHT_CLASSES.map((weightClass) => (
                 <option key={weightClass} value={weightClass}>
@@ -241,7 +241,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
             <select
               id="rounds"
               {...register('rounds', { valueAsNumber: true })}
-              className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+              className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             >
               <option value={3}>3</option>
               <option value={5}>5</option>
@@ -259,7 +259,7 @@ export function FightFormDialog({ fight, defaultCardPosition, onClose, onSave }:
             step="1"
             min={1}
             {...register('cardPosition', { valueAsNumber: true })}
-            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.cardPosition && (
             <p className="mt-1 text-xs text-arena-red">{errors.cardPosition.message}</p>

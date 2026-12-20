@@ -28,7 +28,7 @@ export function FighterAvatar({ name, photoUrl, size, className, shape = 'circle
       className={clsx(
         'shrink-0 overflow-hidden border border-arena-border bg-arena-surface-hover',
         'flex items-center justify-center font-bold text-arena-text-muted',
-        shape === 'circle' ? 'rounded-full' : 'aspect-[4/5] rounded-md',
+        shape === 'circle' ? 'rounded-full' : 'aspect-[4/5] rounded-2xl',
         !size && 'text-4xl',
         className,
       )}

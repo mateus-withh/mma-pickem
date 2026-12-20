@@ -35,36 +35,30 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (!session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-arena-bg p-4 text-arena-text">
-        <form onSubmit={handleLogin} className="w-full max-w-sm space-y-5 border-t-2 border-arena-text pt-5">
-          <h1 className="font-condensed text-6xl font-extrabold uppercase leading-[0.85]">
-            Pick'em
-            <br />
-            <span className="text-arena-red">Arena</span>
-          </h1>
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <form onSubmit={handleLogin} className="w-full max-w-sm space-y-4 rounded-xl border p-6">
+          <h1 className="text-xl font-bold">🥊 Pick'em Arena</h1>
           <input
             type="email"
             required
             placeholder="E-mail"
-            aria-label="E-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-arena-border bg-arena-surface px-3 py-2.5 outline-none focus:border-arena-text-muted"
+            className="w-full rounded-md border px-3 py-2"
           />
           <input
             type="password"
             required
             placeholder="Senha"
-            aria-label="Senha"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border border-arena-border bg-arena-surface px-3 py-2.5 outline-none focus:border-arena-text-muted"
+            className="w-full rounded-md border px-3 py-2"
           />
-          {error && <p className="text-sm text-[#ff6a4d]">{error}</p>}
+          {error && <p className="text-sm text-red-500">{error}</p>}
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-sm bg-arena-red px-3 py-3 font-semibold uppercase tracking-wider text-white transition-colors hover:bg-arena-red/85 disabled:opacity-50"
+            className="w-full rounded-md bg-red-600 px-3 py-2 font-semibold text-white disabled:opacity-50"
           >
             {submitting ? 'Entrando...' : 'Entrar'}
           </button>

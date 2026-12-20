@@ -65,7 +65,7 @@ export function FighterRatingDialog({
 
         <div className="space-y-2">
           {RATING_ATTRIBUTES.map(({ key, label }) => (
-            <div key={key} className="flex items-center justify-between rounded-md bg-arena-bg/60 px-3 py-2">
+            <div key={key} className="flex items-center justify-between rounded-lg bg-arena-bg/60 px-3 py-2">
               <span className="text-sm">{label}</span>
               <StarRating
                 label={label}

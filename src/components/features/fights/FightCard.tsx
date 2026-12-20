@@ -29,7 +29,8 @@ function Corner({ name, photoUrl, odd, state, side, fighterId }: CornerProps) {
   const card = (
     <div
       className={clsx(
-        'relative mx-auto w-full min-w-0 max-w-[15rem] overflow-hidden rounded-md border bg-arena-surface-hover',
+        'relative mx-auto w-full min-w-0 max-w-[15rem] overflow-hidden rounded-2xl border bg-gradient-to-b',
+        side === 'A' ? 'from-arena-red/25 to-arena-surface' : 'from-arena-blue/25 to-arena-surface',
         state === 'won' ? 'border-arena-green' : 'border-arena-border',
         state === 'lost' && 'opacity-45 grayscale',
       )}
@@ -40,14 +41,11 @@ function Corner({ name, photoUrl, odd, state, side, fighterId }: CornerProps) {
         shape="portrait"
         className="w-full rounded-none border-0 bg-transparent text-6xl"
       />
-      <div
-        className={clsx(
-          'absolute bottom-0 bg-arena-bg px-3 py-2',
-          side === 'A' ? 'left-0 text-left' : 'right-0 text-right',
-        )}
-      >
-        <p className="font-condensed text-2xl font-extrabold uppercase leading-none">{name}</p>
-        <span className="font-mono text-sm font-semibold text-arena-gold">{formatAmericanOdd(odd)}</span>
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-3 pt-10 text-center">
+        <p className="text-base font-extrabold leading-tight sm:text-lg xl:text-xl">{name}</p>
+        <span className="mt-1 inline-block rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-sm font-semibold text-arena-blue">
+          {formatAmericanOdd(odd)}
+        </span>
       </div>
     </div>
   )
@@ -69,7 +67,7 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
   const stateB = winner === 'FIGHTER_B' ? 'won' : winner === 'FIGHTER_A' ? 'lost' : 'neutral'
 
   return (
-    <div className="rounded-md border border-arena-border bg-arena-surface p-5">
+    <div className="rounded-2xl border border-arena-border bg-arena-surface p-5">
       <div className="flex flex-wrap items-center gap-2">
         {fight.isMainEvent && (
           <Badge tone="red">
@@ -82,12 +80,11 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           </Badge>
         )}
         {fight.isTitleFight && <Badge tone="gold">Vale cinturão</Badge>}
-        <span className="font-mono text-xs uppercase tracking-wider text-arena-text-muted">
-          {fight.weightClass} · {fight.rounds} rounds
-        </span>
+        <span className="text-xs text-arena-text-faint">{fight.weightClass}</span>
+        <span className="text-xs text-arena-text-faint">· {fight.rounds} rounds</span>
       </div>
 
-      <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+      <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
         <Corner
           name={fight.fighterAName}
           photoUrl={fight.fighterAPhotoUrl}
@@ -96,7 +93,13 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           side="A"
           fighterId={fight.fighterAId}
         />
-        <span className={'self-center font-condensed text-2xl font-extrabold text-arena-red'}>VS</span>
+        <span
+          className={
+            'self-center rounded-full bg-arena-surface-hover px-2.5 py-1 text-xs font-extrabold text-arena-text-faint'
+          }
+        >
+          VS
+        </span>
         <Corner
           name={fight.fighterBName}
           photoUrl={fight.fighterBPhotoUrl}
@@ -112,7 +115,7 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           {onEdit && (
             <button
               onClick={onEdit}
-              className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
+              className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-surface-hover hover:text-arena-text"
               aria-label="Editar luta"
             >
               <Pencil size={15} />
@@ -121,7 +124,7 @@ export function FightCard({ fight, winner = null, onEdit, onDelete }: FightCardP
           {onDelete && (
             <button
               onClick={onDelete}
-              className="rounded-md p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
+              className="rounded-lg p-1.5 text-arena-text-faint hover:bg-arena-red/10 hover:text-arena-red"
               aria-label="Excluir luta"
             >
               <Trash2 size={15} />

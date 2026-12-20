@@ -7,14 +7,17 @@ interface ComingSoonProps {
   phase: string
 }
 
-/** Estado vazio: linha tracejada, título condensado e o texto de apoio. */
 export function ComingSoon({ icon: Icon, title, description, phase }: ComingSoonProps) {
   return (
-    <div className="flex flex-col items-start border-y border-dashed border-arena-border px-1 py-14">
-      <Icon size={22} className="mb-4 text-arena-text-muted" />
-      <h2 className="font-condensed text-3xl font-extrabold uppercase leading-none">{title}</h2>
-      <p className="mt-2 max-w-md text-base text-arena-text-muted">{description}</p>
-      <span className="mt-4 font-mono text-xs uppercase tracking-widest text-arena-text-faint">{phase}</span>
+    <div className="flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-arena-border bg-arena-surface/40 px-6 py-20">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-arena-surface text-arena-text-muted mb-4">
+        <Icon size={26} />
+      </div>
+      <h2 className="text-lg font-semibold text-arena-text">{title}</h2>
+      <p className="mt-1.5 max-w-sm text-sm text-arena-text-muted">{description}</p>
+      <span className="mt-4 rounded-full border border-arena-border px-3 py-1 text-xs font-medium text-arena-text-faint">
+        {phase}
+      </span>
     </div>
   )
 }

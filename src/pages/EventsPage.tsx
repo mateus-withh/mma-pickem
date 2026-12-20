@@ -6,8 +6,6 @@ import { useMyProfile } from '@/hooks/useMyProfile'
 import { EventCard } from '@/components/features/events/EventCard'
 import { EventFormDialog } from '@/components/features/events/EventFormDialog'
 import { Button } from '@/components/ui/Button'
-import { SectionLabel } from '@/components/ui/SectionLabel'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { groupActiveEvents } from '@/utils/eventDate'
 import type { MmaEvent } from '@/types/event'
@@ -24,9 +22,9 @@ function EventSection({ title, events, fightsByEvent }: EventSectionProps) {
 
   return (
     <section className="space-y-3">
-      <SectionLabel>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
         {title} ({events.length})
-      </SectionLabel>
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {events.map((event) => (
           <EventCard key={event.id} event={event} fightCount={(fightsByEvent[event.id] ?? []).length} />
@@ -62,23 +60,22 @@ export function EventsPage() {
   const hasFinished = events.some((event) => event.status === 'FINISHED')
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        kicker={`${events.length} ${events.length === 1 ? 'evento' : 'eventos'}`}
-        title="Eventos"
-        description={
-          isAdmin
-            ? 'Cadastre eventos, lutas e odds americanas.'
-            : 'Eventos em andamento e próximos. Os finalizados estão no Histórico.'
-        }
-        actions={
-          isAdmin ? (
-            <Button variant="primary" onClick={() => setIsCreating(true)}>
-              <Plus size={16} /> Novo evento
-            </Button>
-          ) : undefined
-        }
-      />
+    <div className="space-y-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">Eventos</h1>
+          <p className="text-sm text-arena-text-muted">
+            {isAdmin
+              ? 'Cadastre eventos, lutas e odds americanas.'
+              : 'Eventos em andamento e próximos. Os finalizados estão no Histórico.'}
+          </p>
+        </div>
+        {isAdmin && (
+          <Button variant="primary" onClick={() => setIsCreating(true)}>
+            <Plus size={16} /> Novo evento
+          </Button>
+        )}
+      </div>
 
       {isLoading && events.length === 0 ? (
         <p className="text-sm text-arena-text-muted">Carregando eventos...</p>
@@ -114,10 +111,7 @@ export function EventsPage() {
       )}
 
       {hasFinished && (
-        <Link
-          to="/historico"
-          className="inline-block border-b border-arena-text text-base font-medium hover:border-arena-red hover:text-arena-red"
-        >
+        <Link to="/historico" className="inline-block text-sm font-medium text-arena-red hover:underline">
           Ver eventos finalizados no Histórico →
         </Link>
       )}

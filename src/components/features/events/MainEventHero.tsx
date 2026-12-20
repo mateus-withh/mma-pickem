@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import clsx from 'clsx'
-import { ChevronDown } from 'lucide-react'
+import { Calendar, ChevronDown, MapPin } from 'lucide-react'
 import type { MmaEvent } from '@/types/event'
 import type { Fight } from '@/types/fight'
 import { formatEventDate } from '@/utils/eventDate'
@@ -33,7 +33,7 @@ const PARTICLES = new Set([
 ])
 
 /** Sobrenome para o título grande (ex: "Charles Oliveira" -> "OLIVEIRA", "Alex Da Silva" -> "DA SILVA"). */
-export function titleName(fullName: string): string {
+function titleName(fullName: string): string {
   const parts = fullName.trim().split(/\s+/)
   if (parts.length === 1) return parts[0].toUpperCase()
   const last = parts[parts.length - 1]
@@ -41,7 +41,7 @@ export function titleName(fullName: string): string {
   return (PARTICLES.has(before.toLowerCase()) ? `${before} ${last}` : last).toUpperCase()
 }
 
-export function initials(name: string): string {
+function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return '?'
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
@@ -51,13 +51,11 @@ export function initials(name: string): string {
 function HeroPhoto({
   name,
   url,
-  odd,
   side,
   dimmed,
 }: {
   name: string
   url?: string
-  odd: number
   side: 'left' | 'right'
   dimmed: boolean
 }) {
@@ -67,10 +65,11 @@ function HeroPhoto({
   return (
     <div
       className={clsx(
-        'absolute inset-0 bg-arena-surface-hover',
+        'relative h-full overflow-hidden',
+        // some suavemente na direção do centro, para as duas fotos se encontrarem
         side === 'left'
-          ? '[clip-path:polygon(0_0,100%_0,86%_100%,0_100%)]'
-          : '[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]',
+          ? '[mask-image:linear-gradient(to_right,black_55%,transparent)]'
+          : '[mask-image:linear-gradient(to_left,black_55%,transparent)]',
         dimmed && 'opacity-40 grayscale',
       )}
     >
@@ -80,24 +79,16 @@ function HeroPhoto({
           alt={name}
           onError={() => setFailed(true)}
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover object-[50%_15%]"
+          className={clsx(
+            'h-full w-full object-cover',
+            side === 'left' ? 'object-[50%_15%]' : 'object-[50%_15%]',
+          )}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center font-condensed text-[10rem] font-extrabold leading-none text-arena-text/10">
+        <div className="flex h-full w-full items-center justify-center text-7xl font-black text-white/15 sm:text-9xl">
           {initials(name)}
         </div>
       )}
-      <div
-        className={clsx(
-          'absolute bottom-0 bg-arena-bg px-4 py-3',
-          side === 'left' ? 'left-0 text-left' : 'right-0 text-right',
-        )}
-      >
-        <p className="font-condensed text-3xl font-extrabold uppercase leading-none sm:text-5xl">
-          {titleName(name)}
-        </p>
-        <p className="mt-1 font-mono text-sm font-semibold text-arena-gold">{formatAmericanOdd(odd)}</p>
-      </div>
     </div>
   )
 }
@@ -112,71 +103,81 @@ function LinkIf({ id, children }: { id?: string; children: React.ReactNode }) {
   )
 }
 
-/** Destaque do evento: o Main Event ocupa o topo da página, com as fotos dos dois lutadores em cortes diagonais. */
+/** Destaque do evento: o Main Event ocupa o topo da página, com as fotos dos dois lutadores lado a lado. */
 export function MainEventHero({ event, fight, winner = null, scrollToId }: MainEventHeroProps) {
   const winnerName =
     winner === 'FIGHTER_A' ? fight.fighterAName : winner === 'FIGHTER_B' ? fight.fighterBName : null
 
   return (
-    <section className="border-t-2 border-arena-text">
-      <div className="flex flex-wrap items-center justify-between gap-2 py-3 font-mono text-xs uppercase tracking-widest text-arena-text-muted">
-        <span>{fight.isTitleFight ? 'Luta pelo cinturão' : 'Main Event'}</span>
-        <span>{event.name}</span>
+    <section className="relative isolate overflow-hidden rounded-3xl border border-arena-border bg-arena-bg">
+      {/* brilho de cada canto: vermelho (A) e azul (B) */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_0%_30%,var(--color-arena-red)_0%,transparent_70%),radial-gradient(60%_80%_at_100%_30%,var(--color-arena-blue)_0%,transparent_70%)] opacity-30" />
+
+      <div className="grid h-[460px] grid-cols-2 sm:h-[540px] lg:h-[600px]">
+        <LinkIf id={fight.fighterAId}>
+          <HeroPhoto
+            name={fight.fighterAName}
+            url={fight.fighterAPhotoUrl}
+            side="left"
+            dimmed={winner === 'FIGHTER_B'}
+          />
+        </LinkIf>
+        <LinkIf id={fight.fighterBId}>
+          <HeroPhoto
+            name={fight.fighterBName}
+            url={fight.fighterBPhotoUrl}
+            side="right"
+            dimmed={winner === 'FIGHTER_A'}
+          />
+        </LinkIf>
       </div>
 
-      <div className="relative flex h-[380px] sm:h-[480px] lg:h-[560px]">
-        <div className="relative min-w-0 flex-1">
-          <LinkIf id={fight.fighterAId}>
-            <HeroPhoto
-              name={fight.fighterAName}
-              url={fight.fighterAPhotoUrl}
-              odd={fight.oddFighterA}
-              side="left"
-              dimmed={winner === 'FIGHTER_B'}
-            />
-          </LinkIf>
-        </div>
-        <div className="relative -ml-[6%] min-w-0 flex-1">
-          <LinkIf id={fight.fighterBId}>
-            <HeroPhoto
-              name={fight.fighterBName}
-              url={fight.fighterBPhotoUrl}
-              odd={fight.oddFighterB}
-              side="right"
-              dimmed={winner === 'FIGHTER_A'}
-            />
-          </LinkIf>
-        </div>
-      </div>
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-gradient-to-t from-arena-bg via-arena-bg/85 to-transparent px-4 pb-8 pt-40 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-arena-text-muted sm:text-sm">
+          {event.name}
+        </p>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-4">
-        <div>
-          <h1 className="font-condensed text-[clamp(44px,7vw,96px)] font-extrabold uppercase leading-[0.88] tracking-tight">
-            {titleName(fight.fighterAName)} <span className="text-arena-red">x</span>{' '}
-            {titleName(fight.fighterBName)}
-          </h1>
-          <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs uppercase tracking-wider text-arena-text-muted">
-            <span>{formatEventDate(event.date, 'long')}</span>
-            {(event.arena || event.location) && (
-              <span>{[event.arena, event.location].filter(Boolean).join(' · ')}</span>
-            )}
+        <h1 className="mt-2 text-4xl font-black uppercase leading-none tracking-tight sm:text-6xl lg:text-7xl">
+          {titleName(fight.fighterAName)} <span className="text-arena-red">x</span>{' '}
+          {titleName(fight.fighterBName)}
+        </h1>
+
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 font-mono text-sm font-semibold">
+          <span className="rounded-full bg-black/50 px-3 py-1 text-arena-blue">
+            {formatAmericanOdd(fight.oddFighterA)}
+          </span>
+          <span className="text-xs font-sans font-bold uppercase tracking-wide text-arena-text-faint">
+            {fight.isTitleFight ? 'Luta pelo cinturão' : 'Main Event'}
+          </span>
+          <span className="rounded-full bg-black/50 px-3 py-1 text-arena-blue">
+            {formatAmericanOdd(fight.oddFighterB)}
+          </span>
+        </div>
+
+        {winnerName && (
+          <p className="mt-3 rounded-full bg-arena-green/15 px-3 py-1 text-sm font-semibold text-arena-green">
+            Vencedor: {winnerName}
           </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-arena-text-muted">
+          <span className="flex items-center gap-1.5">
+            <Calendar size={14} /> {formatEventDate(event.date, 'long')}
+          </span>
+          {(event.arena || event.location) && (
+            <span className="flex items-center gap-1.5">
+              <MapPin size={14} /> {[event.arena, event.location].filter(Boolean).join(' · ')}
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-col items-end gap-3">
-          {winnerName && (
-            <p className="font-mono text-xs uppercase tracking-widest text-arena-green">
-              Vencedor: {winnerName}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => document.getElementById(scrollToId)?.scrollIntoView({ behavior: 'smooth' })}
-            className="inline-flex items-center gap-2 border-b border-arena-text pb-0.5 text-base font-medium transition-colors hover:border-arena-red hover:text-arena-red"
-          >
-            Card completo <ChevronDown size={16} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => document.getElementById(scrollToId)?.scrollIntoView({ behavior: 'smooth' })}
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-black transition-colors hover:bg-white/85"
+        >
+          Card completo <ChevronDown size={16} />
+        </button>
       </div>
     </section>
   )

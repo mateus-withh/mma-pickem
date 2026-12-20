@@ -20,12 +20,7 @@ interface ProfileEditDialogProps {
   onSave: (changes: ProfileFormValues) => Promise<void>
 }
 
-export function ProfileEditDialog({
-  profile,
-  canEditActive = true,
-  onClose,
-  onSave,
-}: ProfileEditDialogProps) {
+export function ProfileEditDialog({ profile, canEditActive = true, onClose, onSave }: ProfileEditDialogProps) {
   const {
     register,
     handleSubmit,
@@ -50,7 +45,7 @@ export function ProfileEditDialog({
           <input
             id="profile-name"
             {...register('name')}
-            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
           />
           {errors.name && <p className="mt-1 text-xs text-arena-red">{errors.name.message}</p>}
         </div>

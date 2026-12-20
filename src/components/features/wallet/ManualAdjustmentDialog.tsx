@@ -45,7 +45,7 @@ export function ManualAdjustmentDialog({ profile, onClose, onConfirm }: ManualAd
             type="number"
             step="0.01"
             {...register('amount', { valueAsNumber: true })}
-            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             placeholder="Ex: 50 ou -10"
           />
           {errors.amount && <p className="mt-1 text-xs text-arena-red">{errors.amount.message}</p>}
@@ -58,7 +58,7 @@ export function ManualAdjustmentDialog({ profile, onClose, onConfirm }: ManualAd
           <input
             id="adjustment-reason"
             {...register('reason')}
-            className="w-full rounded-md border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
+            className="w-full rounded-lg border border-arena-border bg-arena-bg px-3 py-2 text-sm outline-none focus:border-arena-red"
             placeholder="Ex: Prêmio especial"
           />
           {errors.reason && <p className="mt-1 text-xs text-arena-red">{errors.reason.message}</p>}
