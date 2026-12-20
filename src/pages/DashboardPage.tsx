@@ -6,7 +6,7 @@ import { useEventStore } from '@/store/eventStore'
 import { useBetStore } from '@/store/betStore'
 import { useMyProfile } from '@/hooks/useMyProfile'
 import { ProfileCard } from '@/components/features/profiles/ProfileCard'
-import { NextEventCard } from '@/components/features/dashboard/NextEventCard'
+import { NextEventHero } from '@/components/features/dashboard/NextEventHero'
 import { RankingTable } from '@/components/features/statistics/RankingTable'
 import { RecentResenha } from '@/components/features/resenha/RecentResenha'
 import { ComingSoon } from '@/components/ui/ComingSoon'
@@ -54,38 +54,16 @@ export function DashboardPage() {
 
   const rankingPreview = sortRanking(buildRanking(profiles, wallets, bets), 'balance').slice(0, 3)
 
+  const h2 = 'text-sm font-semibold uppercase tracking-wide text-arena-text-faint'
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-arena-text-muted">Visão geral dos perfis, próximo evento e ranking.</p>
-      </div>
+      <h1 className="sr-only">Início</h1>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Perfis</h2>
-        {isLoadingProfiles && profiles.length === 0 ? (
-          <p className="text-sm text-arena-text-muted">Carregando perfis...</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {orderedProfiles.map((profile) => (
-              <ProfileCard
-                key={profile.id}
-                profile={profile}
-                wallet={wallets[profile.id]}
-                statsHref={`/perfis/${profile.id}`}
-                isMe={profile.id === myProfileId}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
-          {isLive ? 'Evento em andamento' : 'Próximo evento'}
-        </h2>
+        <h2 className={h2}>{isLive ? 'Evento em andamento' : 'Próximo evento'}</h2>
         {nextEvent ? (
-          <NextEventCard
+          <NextEventHero
             event={nextEvent}
             fights={nextEventFights}
             bets={nextEventBets}
@@ -101,19 +79,40 @@ export function DashboardPage() {
         )}
       </section>
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">Ranking</h2>
-          <Link to="/ranking" className="text-xs font-medium text-arena-red hover:underline">
-            Ver ranking completo
-          </Link>
-        </div>
-        {rankingPreview.length === 0 ? (
-          <p className="text-sm text-arena-text-muted">Nenhum perfil cadastrado ainda.</p>
-        ) : (
-          <RankingTable entries={rankingPreview} compact />
-        )}
-      </section>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section className="space-y-4">
+          <h2 className={h2}>Perfis</h2>
+          {isLoadingProfiles && profiles.length === 0 ? (
+            <p className="text-sm text-arena-text-muted">Carregando perfis...</p>
+          ) : (
+            <div className="grid gap-4">
+              {orderedProfiles.map((profile) => (
+                <ProfileCard
+                  key={profile.id}
+                  profile={profile}
+                  wallet={wallets[profile.id]}
+                  statsHref={`/perfis/${profile.id}`}
+                  isMe={profile.id === myProfileId}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className={h2}>Ranking</h2>
+            <Link to="/ranking" className="text-xs font-medium text-arena-red hover:underline">
+              Ver ranking completo
+            </Link>
+          </div>
+          {rankingPreview.length === 0 ? (
+            <p className="text-sm text-arena-text-muted">Nenhum perfil cadastrado ainda.</p>
+          ) : (
+            <RankingTable entries={rankingPreview} compact />
+          )}
+        </section>
+      </div>
 
       <RecentResenha profiles={profiles} />
     </div>
