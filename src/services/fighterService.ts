@@ -212,6 +212,10 @@ export async function listFighterDirectory(): Promise<FighterDirectoryEntry[]> {
       else entry.losses += 1
     }
 
+    // lutador sem luta (ou em outra categoria) cai na categoria do cadastro
+    const registered = fighter.weightClass?.trim()
+    if (registered && !entry.weightClasses.includes(registered)) entry.weightClasses.push(registered)
+
     return entry
   })
 }

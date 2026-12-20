@@ -89,6 +89,7 @@ const fighterSchema = z.object({
   id: z.string(),
   name: z.string(),
   photoUrl: z.string().optional(),
+  weightClass: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
