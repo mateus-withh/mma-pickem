@@ -13,6 +13,8 @@ import { FightCard } from '@/components/features/fights/FightCard'
 import { FightFormDialog } from '@/components/features/fights/FightFormDialog'
 import { FightBettingPanel } from '@/components/features/bets/FightBettingPanel'
 import { ResultFormDialog } from '@/components/features/results/ResultFormDialog'
+import { ResenhaSection } from '@/components/features/resenha/ResenhaSection'
+import { useEventResenha } from '@/hooks/useEventResenha'
 import { FightResultSummary } from '@/components/features/results/FightResultSummary'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -51,6 +53,7 @@ export function EventDetailPage() {
   const wallets = useProfileStore((state) => state.wallets)
   const activeProfiles = profiles.filter((profile) => profile.active)
   const { isAdmin, myProfileId } = useMyProfile()
+  const resenha = useEventResenha(eventId)
 
   const [isEditingEvent, setIsEditingEvent] = useState(false)
   const [fightDialog, setFightDialog] = useState<{ mode: 'create' } | { mode: 'edit'; fight: Fight } | null>(
@@ -88,7 +91,10 @@ export function EventDetailPage() {
   if (!event) {
     return (
       <div className="space-y-4">
-        <Link to="/events" className="inline-flex items-center gap-1.5 text-sm text-arena-text-muted hover:text-arena-text">
+        <Link
+          to="/events"
+          className="inline-flex items-center gap-1.5 text-sm text-arena-text-muted hover:text-arena-text"
+        >
           <ArrowLeft size={15} /> Voltar para eventos
         </Link>
         <ComingSoon
@@ -162,39 +168,39 @@ export function EventDetailPage() {
         <EventBanner url={event.bannerUrl} variant="side" />
 
         <div className="flex-1 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
-              {EVENT_TYPE_LABELS[event.type]}
-            </p>
-            <h1 className="mt-0.5 text-xl font-bold tracking-tight">{event.name}</h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-arena-text-faint">
+                {EVENT_TYPE_LABELS[event.type]}
+              </p>
+              <h1 className="mt-0.5 text-xl font-bold tracking-tight">{event.name}</h1>
+            </div>
+            <Badge tone={EVENT_STATUS_TONES[event.status]}>{EVENT_STATUS_LABELS[event.status]}</Badge>
           </div>
-          <Badge tone={EVENT_STATUS_TONES[event.status]}>{EVENT_STATUS_LABELS[event.status]}</Badge>
-        </div>
 
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-arena-text-muted">
-          <div className="flex items-center gap-2">
-            <Calendar size={14} className="text-arena-text-faint" />
-            {formatEventDate(event.date, 'long')}
-          </div>
-          {(event.arena || event.location) && (
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-arena-text-muted">
             <div className="flex items-center gap-2">
-              <MapPin size={14} className="text-arena-text-faint" />
-              {[event.arena, event.location].filter(Boolean).join(' · ')}
+              <Calendar size={14} className="text-arena-text-faint" />
+              {formatEventDate(event.date, 'long')}
+            </div>
+            {(event.arena || event.location) && (
+              <div className="flex items-center gap-2">
+                <MapPin size={14} className="text-arena-text-faint" />
+                {[event.arena, event.location].filter(Boolean).join(' · ')}
+              </div>
+            )}
+          </div>
+
+          {isAdmin && (
+            <div className="mt-4 flex gap-2 border-t border-arena-border pt-4">
+              <Button variant="secondary" onClick={() => setIsEditingEvent(true)}>
+                <Pencil size={14} /> Editar evento
+              </Button>
+              <Button variant="ghost" onClick={handleDeleteEvent}>
+                <Trash2 size={14} /> Excluir evento
+              </Button>
             </div>
           )}
-        </div>
-
-        {isAdmin && (
-          <div className="mt-4 flex gap-2 border-t border-arena-border pt-4">
-            <Button variant="secondary" onClick={() => setIsEditingEvent(true)}>
-              <Pencil size={14} /> Editar evento
-            </Button>
-            <Button variant="ghost" onClick={handleDeleteEvent}>
-              <Trash2 size={14} /> Excluir evento
-            </Button>
-          </div>
-        )}
         </div>
       </div>
 
@@ -267,10 +273,43 @@ export function EventDetailPage() {
                   }
                   onCancelBet={(betId) => cancelPendingBet(betId)}
                 />
+
+                <ResenhaSection
+                  title="Resenha da luta"
+                  eventId={event.id}
+                  fightId={fight.id}
+                  comments={resenha.comments}
+                  reactions={resenha.reactions}
+                  profiles={profiles}
+                  myProfileId={myProfileId}
+                  isAdmin={isAdmin}
+                  onChanged={resenha.reload}
+                  placeholder="Quem leva essa? Mande a sua..."
+                />
               </div>
             )
           })}
         </div>
+      )}
+
+      {event && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-arena-text-faint">
+            Resenha do evento
+          </h2>
+          <ResenhaSection
+            title="Papo do evento"
+            defaultOpen
+            eventId={event.id}
+            comments={resenha.comments}
+            reactions={resenha.reactions}
+            profiles={profiles}
+            myProfileId={myProfileId}
+            isAdmin={isAdmin}
+            onChanged={resenha.reload}
+            placeholder="O que você achou do card?"
+          />
+        </section>
       )}
 
       {isAdmin && isEditingEvent && (

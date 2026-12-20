@@ -4,6 +4,8 @@ import { fromRows, toRow, unwrap } from '@/lib/supabaseHelpers'
 import type {
   AppSettings,
   Bet,
+  Comment,
+  CommentReaction,
   BackupData,
   Fight,
   Fighter,
@@ -116,6 +118,23 @@ const fighterNotableFightSchema = z.object({
   createdAt: z.string(),
 })
 
+const commentSchema = z.object({
+  id: z.string(),
+  eventId: z.string(),
+  fightId: z.string().optional(),
+  profileId: z.string(),
+  body: z.string(),
+  createdAt: z.string(),
+})
+
+const commentReactionSchema = z.object({
+  id: z.string(),
+  commentId: z.string(),
+  profileId: z.string(),
+  emoji: z.enum(['🔥', '😂', '💀', '👏', '🦓']),
+  createdAt: z.string(),
+})
+
 const betSchema = z.object({
   id: z.string(),
   profileId: z.string(),
@@ -167,6 +186,8 @@ const backupDataSchema = z.object({
   fights: z.array(fightSchema),
   fighterNotableFights: z.array(fighterNotableFightSchema).optional(),
   fighterRatings: z.array(fighterRatingSchema).optional(),
+  comments: z.array(commentSchema).optional(),
+  commentReactions: z.array(commentReactionSchema).optional(),
   bets: z.array(betSchema),
   results: z.array(resultSchema),
   resultAudits: z.array(resultAuditSchema),
@@ -188,6 +209,8 @@ export async function exportBackup(): Promise<BackupData> {
     fights,
     fighterNotableFights,
     fighterRatings,
+    comments,
+    commentReactions,
     bets,
     results,
     auditRows,
@@ -200,6 +223,8 @@ export async function exportBackup(): Promise<BackupData> {
     fetchTable<Fight>('fights'),
     fetchTable<FighterNotableFight>('fighter_notable_fights'),
     fetchTable<FighterRating>('fighter_ratings'),
+    fetchTable<Comment>('comments'),
+    fetchTable<CommentReaction>('comment_reactions'),
     fetchTable<Bet>('bets'),
     fetchTable<FightResult>('results'),
     supabase
@@ -225,6 +250,8 @@ export async function exportBackup(): Promise<BackupData> {
     fights,
     fighterNotableFights,
     fighterRatings,
+    comments,
+    commentReactions,
     bets,
     results,
     resultAudits,
@@ -294,6 +321,8 @@ export async function importBackup(data: BackupData, mode: ImportMode): Promise<
     fights: data.fights.map((row) => toRow(row)),
     fighter_notable_fights: (data.fighterNotableFights ?? []).map((row) => toRow(row)),
     fighter_ratings: (data.fighterRatings ?? []).map((row) => toRow(row)),
+    comments: (data.comments ?? []).map((row) => toRow(row)),
+    comment_reactions: (data.commentReactions ?? []).map((row) => toRow(row)),
     bets: data.bets.map((row) => toRow(row)),
     transactions: data.transactions.map((row) => toRow(row)),
     results: data.results.map((row) => toRow(row)),

@@ -5,6 +5,7 @@ import type { MmaEvent } from './event'
 import type { Fight } from './fight'
 import type { Fighter } from './fighter'
 import type { FighterNotableFight, FighterRating } from './fighterRating'
+import type { Comment, CommentReaction } from './comment'
 import type { Bet } from './bet'
 import type { FightResult, ResultAuditEntry } from './fightResult'
 
@@ -22,6 +23,8 @@ export interface BackupData {
   /** Ausentes em backups antigos. */
   fighterNotableFights?: FighterNotableFight[]
   fighterRatings?: FighterRating[]
+  comments?: Comment[]
+  commentReactions?: CommentReaction[]
   bets: Bet[]
   results: FightResult[]
   resultAudits: ResultAuditEntry[]

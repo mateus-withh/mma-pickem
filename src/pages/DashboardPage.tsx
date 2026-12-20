@@ -8,6 +8,7 @@ import { useMyProfile } from '@/hooks/useMyProfile'
 import { ProfileCard } from '@/components/features/profiles/ProfileCard'
 import { NextEventCard } from '@/components/features/dashboard/NextEventCard'
 import { RankingTable } from '@/components/features/statistics/RankingTable'
+import { RecentResenha } from '@/components/features/resenha/RecentResenha'
 import { ComingSoon } from '@/components/ui/ComingSoon'
 import { groupActiveEvents } from '@/utils/eventDate'
 import { buildRanking, sortRanking } from '@/utils/ranking'
@@ -113,6 +114,8 @@ export function DashboardPage() {
           <RankingTable entries={rankingPreview} compact />
         )}
       </section>
+
+      <RecentResenha profiles={profiles} />
     </div>
   )
 }
