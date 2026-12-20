@@ -41,7 +41,7 @@ export function DashboardPage() {
   const activeProfiles = profiles.filter((profile) => profile.active)
 
   // o perfil do login atual aparece primeiro
-  const orderedProfiles = [...profiles].sort(
+  const orderedProfiles = [...activeProfiles].sort(
     (a, b) => Number(b.id === myProfileId) - Number(a.id === myProfileId),
   )
 
@@ -80,8 +80,7 @@ export function DashboardPage() {
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="space-y-4">
-          <h2 className={h2}>Perfis</h2>
+        <section>
           {isLoadingProfiles && profiles.length === 0 ? (
             <p className="text-sm text-arena-text-muted">Carregando perfis...</p>
           ) : (
